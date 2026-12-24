@@ -52,7 +52,7 @@ interface ProductPageProps {
 
 const REVIEWS_PER_PAGE = 5;
 
-export const ProductPage: React.FC<ProductPageProps> = ({
+const ProductPage: React.FC<ProductPageProps> = ({
   product,
   isWishlisted,
   onToggleWishlist,
@@ -968,3 +968,5 @@ export const ProductPage: React.FC<ProductPageProps> = ({
     </div>
   );
 };
+
+export default ProductPage;

@@ -15,7 +15,7 @@ interface CartDrawerProps {
   onCheckout: () => void;
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({
+const CartDrawer: React.FC<CartDrawerProps> = ({
   open,
   cart,
   onClose,
@@ -237,3 +237,5 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     </dialog>
   );
 };
+
+export default CartDrawer;

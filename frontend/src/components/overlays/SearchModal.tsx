@@ -14,7 +14,7 @@ interface SearchModalProps {
   onOpenCart: () => void;
 }
 
-export const SearchModal: React.FC<SearchModalProps> = ({
+const SearchModal: React.FC<SearchModalProps> = ({
   open,
   cartCount,
   onClose,
@@ -190,3 +190,5 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     </dialog>
   );
 };
+
+export default SearchModal;

@@ -22,7 +22,7 @@ interface ContactPageProps {
   onExploreFlavors: () => void;
 }
 
-export const ContactPage: React.FC<ContactPageProps> = ({
+const ContactPage: React.FC<ContactPageProps> = ({
   onBackHome,
   onExploreFlavors,
 }) => {
@@ -319,3 +319,5 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     </div>
   );
 };
+
+export default ContactPage;

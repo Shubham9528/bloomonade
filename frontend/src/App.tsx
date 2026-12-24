@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, lazy, Suspense } from 'react';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
-import { CartDrawer } from './components/overlays/CartDrawer';
-import { ProductModal } from './components/overlays/ProductModal';
-import { SearchModal } from './components/overlays/SearchModal';
-import { PolicyModal } from './components/overlays/PolicyModal';
-import { PrApplicationModal } from './components/overlays/PrApplicationModal';
-import { HomePage } from './components/pages/HomePage';
-import { AboutPage } from './components/pages/AboutPage';
-import { ContactPage } from './components/pages/ContactPage';
-import { LoginPage } from './components/pages/LoginPage';
-import { AllFlavoursPage } from './components/pages/AllFlavoursPage';
-import { ProductPage } from './components/pages/ProductPage';
+const CartDrawer = lazy(() => import('./components/overlays/CartDrawer'));
+const ProductModal = lazy(() => import('./components/overlays/ProductModal'));
+const SearchModal = lazy(() => import('./components/overlays/SearchModal'));
+const PolicyModal = lazy(() => import('./components/overlays/PolicyModal'));
+const PrApplicationModal = lazy(() => import('./components/overlays/PrApplicationModal'));
+import HomePage from './components/pages/HomePage';
+
+const AboutPage = lazy(() => import('./components/pages/AboutPage'));
+const ContactPage = lazy(() => import('./components/pages/ContactPage'));
+const LoginPage = lazy(() => import('./components/pages/LoginPage'));
+const AllFlavoursPage = lazy(() => import('./components/pages/AllFlavoursPage'));
+const ProductPage = lazy(() => import('./components/pages/ProductPage'));
 import { useCart } from './hooks/useCart';
 import { useWishlist } from './hooks/useWishlist';
 import { useAuth } from './hooks/useAuth';
@@ -257,41 +258,65 @@ function App() {
         onOpenCart={() => setCartOpen(true)}
         onOpenAccount={() => navigateToPage('login')}
       />
-      {renderPage()}
+      <Suspense fallback={
+        <div className="flex-1 w-full flex flex-col items-center justify-center py-20 text-[#111111]">
+          <p className="font-medium">Loading…</p>
+        </div>
+      }>
+        {renderPage()}
+      </Suspense>
 
-      {/* Overlays — always mounted, controlled by state */}
-      <CartDrawer
-        open={cartOpen}
-        cart={cart}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onQuickAdd={handleAddToCartFromModal}
-        onCheckout={handleCheckout}
-      />
-      <ProductModal
-        product={
-          selectedProductVariant ? findProductByVariant(selectedProductVariant) ?? null : null
-        }
-        onClose={() => setSelectedProductVariant(null)}
-        onAddToCart={(product, qty) => {
-          addToCart(product, qty);
-          setCartOpen(true);
-          setSelectedProductVariant(null);
-        }}
-      />
-      <SearchModal
-        open={searchOpen}
-        cartCount={itemCount}
-        onClose={() => setSearchOpen(false)}
-        onSelectProduct={handleOpenProductPage}
-        onAddToCart={handleAddToCartFromModal}
-        onOpenCart={() => setCartOpen(true)}
-      />
-      <PolicyModal policy={openPolicy} onClose={handleClosePolicy} />
-      <PrApplicationModal
-        open={prModalOpen}
-        onClose={() => setPrModalOpen(false)}
-      />
+      {/* Overlays — all lazily loaded when open */}
+      {cartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer
+            open={cartOpen}
+            cart={cart}
+            onClose={() => setCartOpen(false)}
+            onUpdateQty={handleUpdateQty}
+            onQuickAdd={handleAddToCartFromModal}
+            onCheckout={handleCheckout}
+          />
+        </Suspense>
+      )}
+      {selectedProductVariant && (
+        <Suspense fallback={null}>
+          <ProductModal
+            product={findProductByVariant(selectedProductVariant) ?? null}
+            onClose={() => setSelectedProductVariant(null)}
+            onAddToCart={(product, qty) => {
+              addToCart(product, qty);
+              setCartOpen(true);
+              setSelectedProductVariant(null);
+            }}
+          />
+        </Suspense>
+      )}
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            open={searchOpen}
+            cartCount={itemCount}
+            onClose={() => setSearchOpen(false)}
+            onSelectProduct={handleOpenProductPage}
+            onAddToCart={handleAddToCartFromModal}
+            onOpenCart={() => setCartOpen(true)}
+          />
+        </Suspense>
+      )}
+      {openPolicy && (
+        <Suspense fallback={null}>
+          <PolicyModal policy={openPolicy} onClose={handleClosePolicy} />
+        </Suspense>
+      )}
+      {prModalOpen && (
+        <Suspense fallback={null}>
+          <PrApplicationModal
+            open={prModalOpen}
+            onClose={() => setPrModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

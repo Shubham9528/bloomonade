@@ -140,7 +140,7 @@ const MinimalHorizonMotif: React.FC = () => (
   </svg>
 );
 
-export const AboutPage: React.FC<AboutPageProps> = ({
+const AboutPage: React.FC<AboutPageProps> = ({
   onExploreFlavors,
   onBackHome,
 }) => {
@@ -284,3 +284,5 @@ export const AboutPage: React.FC<AboutPageProps> = ({
     </div>
   );
 };
+
+export default AboutPage;

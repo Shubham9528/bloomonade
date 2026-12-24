@@ -14,7 +14,7 @@ interface HomePageProps {
   onShopNow: () => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({
+const HomePage: React.FC<HomePageProps> = ({
   onOpenProductPage,
   onQuickViewProduct,
   onSeeAllFlavours,
@@ -39,3 +39,5 @@ export const HomePage: React.FC<HomePageProps> = ({
     </main>
   );
 };
+
+export default HomePage;

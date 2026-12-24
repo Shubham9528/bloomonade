@@ -12,7 +12,7 @@ interface LoginPageProps {
   onExploreFlavors: () => void;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({
+const LoginPage: React.FC<LoginPageProps> = ({
   user,
   onLoginSuccess,
   onLogout,
@@ -399,3 +399,5 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     </section>
   );
 };
+
+export default LoginPage;

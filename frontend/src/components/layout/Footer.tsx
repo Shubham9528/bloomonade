@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { validateNewsletterEmail } from '../../utils/shopLogic';
-import { PolicyModal } from '../../components/overlays/PolicyModal';
 import type { PolicyItem } from '../../data/folkData';
 import { QUICK_LINK_POLICIES } from '../../data/folkData';
+
+const PolicyModal = lazy(() => import('../../components/overlays/PolicyModal'));
 
 interface FooterProps {
   onGoHome?: () => void;
@@ -214,7 +215,11 @@ export function Footer({
         />
       </div>
 
-      <PolicyModal policy={activePolicy} onClose={() => setActivePolicy(null)} />
+      {activePolicy && (
+        <Suspense fallback={null}>
+          <PolicyModal policy={activePolicy} onClose={() => setActivePolicy(null)} />
+        </Suspense>
+      )}
     </footer>
   );
 }

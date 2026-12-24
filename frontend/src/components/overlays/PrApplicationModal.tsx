@@ -17,7 +17,7 @@ interface PrApplicationModalProps {
 
 const INITIAL_FLAVOUR = 'Surprise Trio (Our Pick)';
 
-export const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
+const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
   open,
   onClose,
 }) => {
@@ -403,3 +403,5 @@ export const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
     </dialog>
   );
 };
+
+export default PrApplicationModal;

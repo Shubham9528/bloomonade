@@ -7,7 +7,7 @@ interface PolicyModalProps {
   onClose: () => void;
 }
 
-export const PolicyModal: React.FC<PolicyModalProps> = ({ policy, onClose }) => {
+const PolicyModal: React.FC<PolicyModalProps> = ({ policy, onClose }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // Prevent body scroll while modal is open
@@ -110,3 +110,5 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ policy, onClose }) => 
     </dialog>
   );
 };
+
+export default PolicyModal;

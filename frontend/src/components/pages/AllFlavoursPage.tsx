@@ -59,7 +59,7 @@ const ColumnDensityIcon: React.FC<{ count: DesktopColumnCount }> = ({ count }) =
   );
 };
 
-export const AllFlavoursPage: React.FC<AllFlavoursPageProps> = ({
+const AllFlavoursPage: React.FC<AllFlavoursPageProps> = ({
   onBackHome,
   onOpenProductPage,
   onQuickViewProduct,
@@ -214,3 +214,5 @@ export const AllFlavoursPage: React.FC<AllFlavoursPageProps> = ({
     </div>
   );
 };
+
+export default AllFlavoursPage;

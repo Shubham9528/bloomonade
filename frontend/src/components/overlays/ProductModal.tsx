@@ -12,7 +12,7 @@ interface ProductModalProps {
   onAddToCart: (product: ProductItem, qty: number) => void;
 }
 
-export const ProductModal: React.FC<ProductModalProps> = ({
+const ProductModal: React.FC<ProductModalProps> = ({
   product,
   onClose,
   onAddToCart,
@@ -199,3 +199,5 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     </div>
   );
 };
+
+export default ProductModal;
