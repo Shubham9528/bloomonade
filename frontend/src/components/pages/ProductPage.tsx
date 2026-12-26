@@ -17,7 +17,9 @@ import {
   HANDS_CLINKING_IMAGE,
   TOP_TEN_FLAVOURS,
 } from '../../data/folkData';
-import type { ProductItem } from '../../data/folkData';
+import type { ProductItem, VolumeOption } from '../../data/folkData';
+import { DEFAULT_VOLUME_OPTIONS } from '../../data/folkData';
+import { VolumeSelector } from '../common/VolumeSelector';
 import {
   buildPackProductItem,
   getPackPricing,
@@ -65,6 +67,7 @@ const ProductPage: React.FC<ProductPageProps> = ({
   const [activeSlide, setActiveSlide] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [packSize, setPackSize] = useState<PackSize>(4);
+  const [selectedVolume, setSelectedVolume] = useState<VolumeOption>(DEFAULT_VOLUME_OPTIONS[0]);
   const [qty, setQty] = useState(1);
   const [shareCopied, setShareCopied] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
@@ -89,6 +92,8 @@ const ProductPage: React.FC<ProductPageProps> = ({
     setZoomed(false);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPackSize(4);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedVolume(DEFAULT_VOLUME_OPTIONS[0]);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setQty(1);
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -162,7 +167,7 @@ const ProductPage: React.FC<ProductPageProps> = ({
     [product]
   );
 
-  const packPricing = getPackPricing(product, packSize);
+  const packPricing = getPackPricing(product, packSize, selectedVolume);
   const totalSavingsPct = getSavingsPercentage(
     packPricing.packPrice,
     packPricing.packOriginalPrice
@@ -187,7 +192,7 @@ const ProductPage: React.FC<ProductPageProps> = ({
   );
 
   const handleAddPackToBag = (openCart = false) => {
-    onAddToCart(buildPackProductItem(product, packSize), qty, openCart);
+    onAddToCart(buildPackProductItem(product, packSize, selectedVolume), qty, openCart);
     if (!openCart) {
       setAddedFeedback(true);
       window.setTimeout(() => setAddedFeedback(false), 1800);
@@ -367,7 +372,7 @@ const ProductPage: React.FC<ProductPageProps> = ({
                   className="font-bold text-[26px] sm:text-[32px] leading-[1.15] tracking-[-0.02em] text-[#111111]"
                   style={{ textWrap: 'balance' }}
                 >
-                  {product.name} ({product.volume})
+                  {product.name} ({selectedVolume.value})
                 </h1>
               </div>
 
@@ -447,6 +452,18 @@ const ProductPage: React.FC<ProductPageProps> = ({
 
             {/* Pincode Delivery Availability */}
             <PincodeChecker />
+
+            {/* Volume Selection */}
+            <div className="mb-6 sm:mb-8">
+              <p className="text-[13px] font-medium text-[#111111] mb-2.5">
+                Choose volume
+              </p>
+              <VolumeSelector
+                options={product.volumeOptions ?? DEFAULT_VOLUME_OPTIONS}
+                value={selectedVolume.value}
+                onChange={setSelectedVolume}
+              />
+            </div>
 
             {/* Pack Size Picker */}
             <div>

@@ -1,30 +1,37 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Minus, Plus } from 'lucide-react';
-import type { ProductItem } from '../../data/folkData';
+import type { ProductItem, VolumeOption } from '../../data/folkData';
+import { DEFAULT_VOLUME_OPTIONS } from '../../data/folkData';
 import type { PackSize } from '../../utils/shopLogic';
 import { getPackPricing, buildPackProductItem, PACK_OPTIONS } from '../../utils/shopLogic';
 import { FolkCanSvg } from '../common/FolkCanSvg';
 import { PincodeChecker } from '../common/PincodeChecker';
+import { VolumeSelector } from '../common/VolumeSelector';
 
 interface ProductModalProps {
   product: ProductItem | null;
   onClose: () => void;
   onAddToCart: (product: ProductItem, qty: number) => void;
+  onViewDetails: () => void;
 }
 
 const ProductModal: React.FC<ProductModalProps> = ({
   product,
   onClose,
   onAddToCart,
+  onViewDetails,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [packSize, setPackSize] = useState<PackSize>(4);
+  const [selectedVolume, setSelectedVolume] = useState<VolumeOption>(DEFAULT_VOLUME_OPTIONS[0]);
   const [qty, setQty] = useState(1);
 
   useEffect(() => {
     if (!product) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPackSize(4);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedVolume(DEFAULT_VOLUME_OPTIONS[0]);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setQty(1);
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -38,7 +45,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
 
   if (!product) return null;
 
-  const packPricing = getPackPricing(product, packSize);
+  const packPricing = getPackPricing(product, packSize, selectedVolume);
 
   return (
     <div
@@ -94,26 +101,39 @@ const ProductModal: React.FC<ProductModalProps> = ({
                 ₹{packPricing.packOriginalPrice}
               </span>
               <span className="text-[12px] text-[#111111]/65">
-                · {packSize} × {product.volume}
+                · {packSize} × {selectedVolume.value}
               </span>
             </div>
             <p className="mt-1 text-[11px] font-semibold text-[#3B8D67]">
               {product.abvOrStyle}
             </p>
             <p className="mt-2.5 text-[13px] leading-[1.55] text-[#111111]/80">
-              {product.description}
+              {`${product.description.slice(0, 100)}...`}
             </p>
-            <div className="mt-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#111111]/60 mb-1">
-                Flowers & Botanicals
-              </p>
-              <p className="text-[12px] text-[#111111]/85">
-                {product.ingredients.join(' · ')}
-              </p>
-            </div>
+            <span
+              onClick={() => {
+                onClose();
+                onViewDetails();
+              }}
+              className="mt-3 inline-block text-left text-[12px] font-semibold text-[#3D8A9C] hover:underline cursor-pointer"
+            >
+              View details
+            </span>
 
             {/* Compact Pincode Availability Checker */}
             <PincodeChecker compact />
+
+            {/* Volume Selector */}
+            <div className="mt-3.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#111111]/60 mb-2">
+                Select Volume
+              </p>
+              <VolumeSelector
+                options={product.volumeOptions ?? DEFAULT_VOLUME_OPTIONS}
+                value={selectedVolume.value}
+                onChange={setSelectedVolume}
+              />
+            </div>
 
             {/* Pack Size Selector: 4 / 12 */}
             <div className="mt-3.5">
@@ -184,8 +204,9 @@ const ProductModal: React.FC<ProductModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                onAddToCart(buildPackProductItem(product, packSize), qty);
+                onAddToCart(buildPackProductItem(product, packSize, selectedVolume), qty);
                 setPackSize(4);
+                setSelectedVolume(DEFAULT_VOLUME_OPTIONS[0]);
                 setQty(1);
                 onClose();
               }}

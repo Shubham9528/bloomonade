@@ -1,4 +1,5 @@
-import type { ProductItem } from '../data/folkData';
+import type { ProductItem, VolumeOption } from '../data/folkData';
+import { DEFAULT_VOLUME_OPTIONS } from '../data/folkData';
 
 export const FREE_DELIVERY_THRESHOLD = 999;
 
@@ -16,35 +17,44 @@ export const PACK_OPTIONS: ReadonlyArray<{
 
 export function getPackPricing(
   product: Pick<ProductItem, 'price' | 'originalPrice'>,
-  packSize: PackSize
+  packSize: PackSize,
+  volumeOption?: VolumeOption
 ): {
   packSize: PackSize;
   packPrice: number;
   packOriginalPrice: number;
   discountPct: number;
+  volumeOption: VolumeOption;
 } {
   const option = PACK_OPTIONS.find((opt) => opt.size === packSize) ?? PACK_OPTIONS[0];
-  const baseTotal = product.price * option.size;
+  const vol = volumeOption ?? DEFAULT_VOLUME_OPTIONS[0];
+  const baseTotal = product.price * vol.priceMultiplier * option.size;
   const packPrice = Math.round(baseTotal * (1 - option.discountPct / 100));
-  const packOriginalPrice = Math.round(product.originalPrice * option.size);
+  const packOriginalPrice = Math.round(product.originalPrice * vol.priceMultiplier * option.size);
   return {
     packSize: option.size,
     packPrice,
     packOriginalPrice,
     discountPct: option.discountPct,
+    volumeOption: vol,
   };
 }
 
 export function buildPackProductItem(
   product: ProductItem,
-  packSize: PackSize
+  packSize: PackSize,
+  volumeOption?: VolumeOption
 ): ProductItem {
-  const { packPrice, packOriginalPrice } = getPackPricing(product, packSize);
+  const { packPrice, packOriginalPrice, volumeOption: vol } = getPackPricing(
+    product,
+    packSize,
+    volumeOption
+  );
   return {
     ...product,
-    id: `${product.id}-pack-${packSize}`,
-    name: `${product.name} (Pack of ${packSize})`,
-    volume: `${packSize} × ${product.volume}`,
+    id: `${product.id}-pack-${packSize}-${vol.value}`,
+    name: `${product.name} (${vol.label} × ${packSize})`,
+    volume: `${packSize} × ${vol.value}`,
     price: packPrice,
     originalPrice: packOriginalPrice,
   };

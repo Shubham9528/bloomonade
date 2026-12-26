@@ -289,6 +289,13 @@ function App() {
               setCartOpen(true);
               setSelectedProductVariant(null);
             }}
+            onViewDetails={() => {
+              const product = findProductByVariant(selectedProductVariant);
+              if (product) {
+                setSelectedProductVariant(null);
+                handleOpenProductPage(product);
+              }
+            }}
           />
         </Suspense>
       )}

@@ -12,6 +12,12 @@ export type CanVariant =
   | 'lemonLavender'
   | 'hibiscusRose';
 
+export interface VolumeOption {
+  value: string;
+  label: string;
+  priceMultiplier: number;
+}
+
 export interface ProductItem {
   id: string;
   name: string;
@@ -20,6 +26,7 @@ export interface ProductItem {
   originalPrice: number;
   rating: number;
   volume: string;
+  volumeOptions?: VolumeOption[];
   abvOrStyle: string;
   variant: CanVariant;
   topColor: string;
@@ -29,6 +36,12 @@ export interface ProductItem {
   imageUrl?: string;
   hoverImageUrl?: string;
 }
+
+export const DEFAULT_VOLUME_OPTIONS: VolumeOption[] = [
+  { value: '330 ml', label: '330 ml', priceMultiplier: 1 },
+  { value: '500 ml', label: '500 ml', priceMultiplier: 1.5 },
+  { value: '1 L', label: '1 L', priceMultiplier: 2.5 },
+];
 
 export interface TestimonialItem {
   id: string;
@@ -148,6 +161,7 @@ export const FEATURED_LEMONADES: ProductItem[] = [
     originalPrice: 219,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'lemonLavender',
     topColor: '#EBD94A',
@@ -165,6 +179,7 @@ export const FEATURED_LEMONADES: ProductItem[] = [
     originalPrice: 229,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'hibiscusRose',
     topColor: '#DC374D',
@@ -185,6 +200,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 199,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'chamomile',
     topColor: '#E7D84B',
@@ -202,6 +218,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 229,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'lavender',
     topColor: '#C4B3D4',
@@ -219,6 +236,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 199,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'marigold',
     topColor: '#E18850',
@@ -236,6 +254,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 219,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'jasmine',
     topColor: '#B5D3CC',
@@ -253,6 +272,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 219,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'rose',
     topColor: '#DF9DA3',
@@ -270,6 +290,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 229,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'hibiscus',
     topColor: '#D86C84',
@@ -287,6 +308,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 209,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'elderflower',
     topColor: '#87CFA8',
@@ -304,6 +326,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 249,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'saffron',
     topColor: '#E5B24C',
@@ -321,6 +344,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 219,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'lotus',
     topColor: '#F0A485',
@@ -338,6 +362,7 @@ export const TOP_TEN_FLAVOURS: ProductItem[] = [
     originalPrice: 229,
     rating: 5,
     volume: '330ml',
+    volumeOptions: DEFAULT_VOLUME_OPTIONS,
     abvOrStyle: 'No Carbonated · No Caffeine',
     variant: 'bluepea',
     topColor: '#9BB4DF',
