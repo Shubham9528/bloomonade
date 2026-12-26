@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mail, Menu, Search, ShoppingBag, ShoppingCart, User, X } from 'lucide-react';
+import { Mail, Menu, Search, ShoppingBag, ShoppingCart, X } from 'lucide-react';
 import { getNextNavbarVisibility } from '../../utils/navScroll';
 
 interface HeaderProps {
@@ -7,14 +7,12 @@ interface HeaderProps {
   isAboutActive?: boolean;
   isShopNowActive?: boolean;
   isContactActive?: boolean;
-  isAccountActive?: boolean;
   onGoHome?: () => void;
   onOpenAbout: () => void;
   onOpenShopNow?: () => void;
   onOpenContact?: () => void;
   onOpenSearch: () => void;
   onOpenCart: () => void;
-  onOpenAccount: () => void;
 }
 
 export function Header({
@@ -22,14 +20,12 @@ export function Header({
   isAboutActive = false,
   isShopNowActive = false,
   isContactActive = false,
-  isAccountActive = false,
   onGoHome,
   onOpenAbout,
   onOpenShopNow,
   onOpenContact,
   onOpenSearch,
   onOpenCart,
-  onOpenAccount,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
@@ -206,19 +202,6 @@ export function Header({
                 </span>
               )}
             </button>
-            <button
-              type="button"
-              onClick={onOpenAccount}
-              aria-current={isAccountActive ? 'page' : undefined}
-              className={`px-4 xl:px-5 py-2 rounded-full border border-white/65 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer inline-flex items-center gap-2 ${
-                isAccountActive
-                  ? 'bg-white text-[#3D8A9C]'
-                  : 'text-white hover:bg-white hover:text-[#3D8A9C]'
-              }`}
-            >
-              <User className="w-4 h-4" aria-hidden="true" />
-              <span>Account</span>
-            </button>
           </nav>
 
           {/* Mobile / Tablet Right Search & Cart Icon Buttons */}
@@ -338,23 +321,6 @@ export function Header({
               </nav>
             </div>
 
-            {/* Bottom Account Action */}
-            <div className="px-6 pb-8 pt-6 border-t border-white/15">
-              <p className="text-[18px] font-semibold text-white mb-4">Account</p>
-              <button
-                type="button"
-                onClick={() => handleNavClick(onOpenAccount)}
-                aria-current={isAccountActive ? 'page' : undefined}
-                className={`w-full py-3.5 px-5 rounded-full text-[13px] font-semibold tracking-[0.04em] uppercase transition-colors cursor-pointer inline-flex items-center justify-center gap-2 ${
-                  isAccountActive
-                    ? 'bg-white text-[#3D8A9C]'
-                    : 'bg-[#111111] text-white hover:bg-[#111111]/85'
-                }`}
-              >
-                <User className="w-4 h-4" aria-hidden="true" />
-                <span>Account</span>
-              </button>
-            </div>
           </div>
         </div>
       )}

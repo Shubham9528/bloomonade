@@ -10,12 +10,10 @@ import HomePage from './components/pages/HomePage';
 
 const AboutPage = lazy(() => import('./components/pages/AboutPage'));
 const ContactPage = lazy(() => import('./components/pages/ContactPage'));
-const LoginPage = lazy(() => import('./components/pages/LoginPage'));
 const AllFlavoursPage = lazy(() => import('./components/pages/AllFlavoursPage'));
 const ProductPage = lazy(() => import('./components/pages/ProductPage'));
 import { useCart } from './hooks/useCart';
 import { useWishlist } from './hooks/useWishlist';
-import { useAuth } from './hooks/useAuth';
 import { useNav } from './hooks/useNav';
 import type { CanVariant, PolicyItem, ProductItem } from './data/folkData';
 import { TOP_TEN_FLAVOURS, FEATURED_LEMONADES } from './data/folkData';
@@ -29,7 +27,6 @@ function findProductByVariant(variant: CanVariant): ProductItem | undefined {
 function App() {
   const { cart, itemCount, addToCart, updateQuantity } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { user, login, logout } = useAuth();
   const {
     activePage,
     activeProductId,
@@ -47,7 +44,6 @@ function App() {
   // Scroll to top when navigating between pages (matches Bloomonade behavior)
   useEffect(() => {
     if (
-      activePage === 'login' ||
       activePage === 'about' ||
       activePage === 'product' ||
       activePage === 'all-flavours' ||
@@ -140,18 +136,6 @@ function App() {
               onOpenContact={() => navigateToPage('contact')}
             />
           </>
-        );
-      case 'login':
-        return (
-          <main className="flex-1 w-full flex flex-col bg-[#FAF5EC]">
-            <LoginPage
-              user={user}
-              onLoginSuccess={login}
-              onLogout={logout}
-              onBackHome={handleBackHome}
-              onExploreFlavors={handleExploreFlavors}
-            />
-          </main>
         );
       case 'all-flavours':
         return (
@@ -249,14 +233,12 @@ function App() {
         isAboutActive={activePage === 'about'}
         isShopNowActive={activePage === 'all-flavours'}
         isContactActive={activePage === 'contact'}
-        isAccountActive={activePage === 'login'}
         onGoHome={handleBackHome}
         onOpenAbout={() => navigateToPage('about')}
         onOpenShopNow={() => navigateToPage('all-flavours')}
         onOpenContact={() => navigateToPage('contact')}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenCart={() => setCartOpen(true)}
-        onOpenAccount={() => navigateToPage('login')}
       />
       <Suspense fallback={
         <div className="flex-1 w-full flex flex-col items-center justify-center py-20 text-[#111111]">
