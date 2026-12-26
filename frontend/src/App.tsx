@@ -37,6 +37,7 @@ function App() {
 
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [trackOrderOpen, setTrackOrderOpen] = useState(false);
   const [selectedProductVariant, setSelectedProductVariant] = useState<CanVariant | null>(null);
   const [prModalOpen, setPrModalOpen] = useState(false);
   const [openPolicy, setOpenPolicy] = useState<PolicyItem | null>(null);
@@ -237,6 +238,7 @@ function App() {
         onOpenAbout={() => navigateToPage('about')}
         onOpenShopNow={() => navigateToPage('all-flavours')}
         onOpenContact={() => navigateToPage('contact')}
+        onOpenTrackOrder={() => setTrackOrderOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenCart={() => setCartOpen(true)}
       />

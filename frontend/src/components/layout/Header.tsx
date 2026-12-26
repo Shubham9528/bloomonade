@@ -11,6 +11,7 @@ interface HeaderProps {
   onOpenAbout: () => void;
   onOpenShopNow?: () => void;
   onOpenContact?: () => void;
+  onOpenTrackOrder?: () => void;
   onOpenSearch: () => void;
   onOpenCart: () => void;
 }
@@ -24,6 +25,7 @@ export function Header({
   onOpenAbout,
   onOpenShopNow,
   onOpenContact,
+  onOpenTrackOrder,
   onOpenSearch,
   onOpenCart,
 }: HeaderProps) {
@@ -202,6 +204,15 @@ export function Header({
                 </span>
               )}
             </button>
+            <button
+              type="button"
+              onClick={onOpenTrackOrder}
+              aria-label="Track your order"
+              className="px-4 xl:px-5 py-2 rounded-full border border-white/65 text-white text-[13px] font-medium whitespace-nowrap shrink-0 hover:bg-white hover:text-[#3D8A9C] transition-colors duration-200 cursor-pointer inline-flex items-center gap-2"
+            >
+              <Mail className="w-4 h-4" aria-hidden="true" />
+              <span>Track order</span>
+            </button>
           </nav>
 
           {/* Mobile / Tablet Right Search & Cart Icon Buttons */}
@@ -317,6 +328,13 @@ export function Header({
                   }`}
                 >
                   Contact
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavClick(onOpenTrackOrder)}
+                  className="w-full text-left text-[19px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer text-white hover:text-[#F5D8BC]"
+                >
+                  Track order
                 </button>
               </nav>
             </div>
