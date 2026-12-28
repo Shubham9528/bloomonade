@@ -1,0 +1,83 @@
+import express from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import compression from 'compression'
+import { getEnv } from './config/index'
+import { loggerMiddleware } from './middleware/logger.middleware'
+import { errorHandler } from './middleware/error.handler'
+import productRoutes from './routes/product.routes'
+import pincodeRoutes from './routes/pincode.routes'
+import otpRoutes from './routes/otp.routes'
+import orderRoutes from './routes/order.routes'
+import adminRoutes from './routes/admin.routes'
+import adminOrderRoutes from './routes/admin_order.routes'
+import adminProductRoutes from './routes/admin_product.routes'
+import invoiceRoutes from './routes/invoice.routes'
+import contactRoutes from './routes/contact.routes'
+import reviewRoutes from './routes/review.routes'
+import { webhookRouter } from './routes/payment.routes'
+
+const env = getEnv()
+
+export function createApp() {
+  const app = express()
+
+  // Trust proxy (for rate limiting IP behind load balancers)
+  app.set('trust proxy', 1)
+
+  // Request logging
+  app.use(loggerMiddleware)
+
+  // Security headers
+  app.use(helmet())
+
+  // CORS — restricted to frontend origin, no wildcard
+  app.use(
+    cors({
+      origin: env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()),
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    }),
+  )
+
+  // Compression
+  app.use(compression())
+
+  // Body parsing
+  app.use(express.json({ limit: '10mb' }))
+  app.use(express.urlencoded({ extended: true }))
+
+  // Health check
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', service: 'bloomonade-backend', timestamp: new Date().toISOString() })
+  })
+
+  // API routes
+  app.use('/api/products', productRoutes)
+  app.use('/api/pincode', pincodeRoutes)
+  app.use('/api/auth', otpRoutes)
+  app.use('/api/orders', orderRoutes)
+  app.use('/api/admin', adminRoutes)
+  app.use('/api/admin/orders', adminOrderRoutes)
+  app.use('/api/admin/products', adminProductRoutes)
+  app.use('/api/invoices', invoiceRoutes)
+  app.use('/api/contact', contactRoutes)
+  app.use('/api/reviews', reviewRoutes)
+
+  // Razorpay webhook — needs raw body for signature verification
+  app.use(
+    '/api/webhooks/razorpay',
+    express.raw({ type: 'application/json' }),
+    webhookRouter,
+  )
+
+  // 404 for unknown routes
+  app.use((_req, res) => {
+    res.status(404).json({ status: 'error', message: 'Route not found' })
+  })
+
+  // Global error handler (must be last)
+  app.use(errorHandler)
+
+  return app
+}
