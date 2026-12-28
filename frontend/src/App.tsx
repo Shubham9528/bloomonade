@@ -6,6 +6,7 @@ const ProductModal = lazy(() => import('./components/overlays/ProductModal'));
 const SearchModal = lazy(() => import('./components/overlays/SearchModal'));
 const PolicyModal = lazy(() => import('./components/overlays/PolicyModal'));
 const PrApplicationModal = lazy(() => import('./components/overlays/PrApplicationModal'));
+const TrackOrderModal = lazy(() => import('./components/overlays/TrackOrderModal'));
 import HomePage from './components/pages/HomePage';
 
 const AboutPage = lazy(() => import('./components/pages/AboutPage'));
@@ -305,6 +306,14 @@ function App() {
           <PrApplicationModal
             open={prModalOpen}
             onClose={() => setPrModalOpen(false)}
+          />
+        </Suspense>
+      )}
+      {trackOrderOpen && (
+        <Suspense fallback={null}>
+          <TrackOrderModal
+            open={trackOrderOpen}
+            onClose={() => setTrackOrderOpen(false)}
           />
         </Suspense>
       )}

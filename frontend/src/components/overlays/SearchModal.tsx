@@ -71,7 +71,7 @@ const SearchModal: React.FC<SearchModalProps> = ({
         className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px]"
       />
       <div className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-4 pt-14 sm:pt-16" style={{ height: '100svh' }}>
-        <div className="w-full max-w-150 bg-white text-ink rounded-2xl shadow-2xl overflow-hidden border border-ink/10">
+        <div className="w-full max-w-150 bg-white text-ink rounded-none shadow-2xl overflow-hidden border border-ink/10">
           <div className="flex items-center gap-3 px-4 sm:px-5 py-4 border-b border-ink/10 bg-[#FAF5EC]">
             <Search className="w-5 h-5 text-[#3D8A9C] shrink-0" aria-hidden="true" />
             <label htmlFor="navbar-product-search" className="sr-only">
