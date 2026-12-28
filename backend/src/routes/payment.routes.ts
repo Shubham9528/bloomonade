@@ -21,7 +21,7 @@ router.post(
 // Registered separately in app.ts with express.raw()
 export const webhookRouter = Router()
 webhookRouter.post(
-  '/razorpay',
+  '/',
   WebhookController.razorpayWebhook,
 )
 

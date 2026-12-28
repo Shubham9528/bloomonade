@@ -5,6 +5,7 @@ import { OrderItemRepository } from '../repositories/order_item.repository'
 import { ProductRepository } from '../repositories/product.repository'
 import { InvoiceRepository } from '../repositories/invoice.repository'
 import { NotFoundError, ConflictError } from '../utils/errors'
+import { generateInvoicePDF } from '../utils/invoiceGenerator'
 
 export interface InvoiceData {
   orderId: string
@@ -159,7 +160,7 @@ export class InvoiceService {
     }
 
     // Generate PDF
-    const pdfUrl = await this.generateInvoicePDF(invoiceData)
+    const pdfUrl = await generateInvoicePDF(invoiceData)
 
     // Save invoice record
     const invoice = await InvoiceRepository.create({
@@ -174,25 +175,6 @@ export class InvoiceService {
       invoiceNumber: invoice.invoiceNumber,
       pdfUrl: invoice.pdfUrl ?? '',
     }
-  }
-
-  static async generateInvoicePDF(data: InvoiceData): Promise<string> {
-    // TODO: Integrate PDF generation library (pdfkit / puppeteer / etc.)
-    // For now, return a placeholder URL. The actual PDF generation
-    // should render an HTML template with GST invoice details and
-    // store it (e.g., ImageKit / S3 / local storage).
-    //
-    // Required PDF content per plan:
-    // - Company name, address, GSTIN, email, phone
-    // - Invoice number + date
-    // - BILL TO + SHIP TO addresses
-    // - Place of Supply
-    // - Line items: name, HSN, quantity, unit rate, tax %, amount
-    // - Subtotal, taxable amount, CGST, SGST/IGST, shipping, round off
-    // - Total, bank details, terms & conditions, amount in words
-    // eslint-disable-next-line no-console
-    console.log('[INVOICE PDF] Generating invoice for order:', data.orderNumber)
-    return `https://ik.imagekit.io/invoices/bloomonade-${data.invoiceNumber}.pdf`
   }
 
   static async getInvoiceByOrderId(orderId: string) {

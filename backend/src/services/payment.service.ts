@@ -1,6 +1,7 @@
 import { getClient } from '../config/database'
 import { OrderRepository } from '../repositories/order.repository'
 import { PaymentRepository } from '../repositories/payment.repository'
+import { NotificationService } from './notification.service'
 import {
   createRazorpayOrder,
   verifyRazorpayWebhookSignature,
@@ -187,7 +188,7 @@ export class PaymentService {
       // Trigger notifications after commit (best-effort, don't fail webhook)
       if (newPaymentStatus === 'paid') {
         try {
-          await triggerOrderConfirmationNotifications(order.id)
+          await NotificationService.sendOrderConfirmation(order.id)
         } catch (err) {
           // eslint-disable-next-line no-console
           console.error('Notification failed after payment:', err)
@@ -203,12 +204,3 @@ export class PaymentService {
   }
 }
 
-async function triggerOrderConfirmationNotifications(
-  orderId: string,
-): Promise<void> {
-  // TODO: Integrate email + SMS provider (Resend / SendGrid / Twilio / Msg91)
-  // Fetch order details and send order confirmation with Order ID
-  // eslint-disable-next-line no-console
-  console.log(`[NOTIFICATION] Order ${orderId} paid — sending email + SMS`)
-  // Provider TBD — integrate here
-}

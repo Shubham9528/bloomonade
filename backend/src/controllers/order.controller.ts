@@ -27,8 +27,8 @@ export class OrderController {
       throw new NotFoundError('Order ID or order number is required')
     }
 
-    // Accept either an order_number (e.g., TWX-XXXXXXXXX) or a UUID id
-    const isOrderNumber = id.startsWith('TWX-')
+    // Accept either an order_number (e.g., BLO-XXXXX) or a UUID id
+    const isOrderNumber = id.startsWith('BLO-')
 
     let order
     if (isOrderNumber) {

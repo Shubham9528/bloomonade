@@ -1,7 +1,11 @@
+import dotenv from 'dotenv'
 import { createApp } from './app'
 import { closeDatabase } from './config/database'
 import { closeRedis } from './config/redis'
 import { getEnv } from './config/index'
+
+// Load environment variables from .env file
+dotenv.config()
 
 const env = getEnv()
 const app = createApp()
