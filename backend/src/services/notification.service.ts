@@ -233,12 +233,23 @@ export class NotificationService {
     if (!host || !port || !user || !pass) {
       throw new Error('SMTP credentials not fully configured')
     }
-    // eslint-disable-next-line no-console
-    console.log('[EMAIL:SMTP] Sending order confirmation to', to)
-    // Example (uncomment when ready):
-    // import nodemailer from 'nodemailer'
-    // const transporter = nodemailer.createTransport({ host, port: Number(port), auth: { user, pass } })
-    // await transporter.sendMail({ from: user, to, subject, text, html })
+
+    // nodemailer v7+ is ESM-only; dynamic import works from CommonJS/ts-node-dev
+    const nodemailer = await import('nodemailer')
+    const transporter = nodemailer.createTransport({
+      host,
+      port: Number(port),
+      secure: port === '465',
+      auth: { user, pass },
+    })
+
+    await transporter.sendMail({
+      from: `Bloomonade <${user}>`,
+      to,
+      subject,
+      text,
+      html,
+    })
   }
 
   private static async sendViaTwilio(to: string, body: string): Promise<void> {
