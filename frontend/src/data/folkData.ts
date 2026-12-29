@@ -22,8 +22,8 @@ export interface ProductItem {
   id: string;
   name: string;
   subtitle: string;
-  price: number;
-  originalPrice: number;
+  price: number; // rupees (frontend)
+  originalPrice: number; // rupees (frontend)
   rating: number;
   volume: string;
   volumeOptions?: VolumeOption[];
@@ -35,6 +35,19 @@ export interface ProductItem {
   ingredients: string[];
   imageUrl?: string;
   hoverImageUrl?: string;
+  // Backend-canonical fields, overlaid from GET /api/products via withBackendData()
+  gstRate?: number;
+  hsnCode?: string;
+  stock?: number;
+  defaultVolume?: string;
+  images?: Array<{
+    imageUrl: string;
+    role: 'cover' | 'gallery';
+    altText?: string;
+    sortOrder: number;
+  }>;
+  /** Backend UUID for this product (used as productId in CheckoutInput). */
+  backendProductId?: string;
 }
 
 export const DEFAULT_VOLUME_OPTIONS: VolumeOption[] = [

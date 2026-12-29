@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -9,12 +9,12 @@ import {
   Send,
 } from 'lucide-react';
 import {
-  buildContactReceipt,
   CONTACT_TOPICS,
-  type ContactSubmissionReceipt,
   type ContactTopic,
   validateContactForm,
 } from '../../utils/contactLogic';
+import { submitContact } from '../../lib/api';
+import type { ContactResult } from '../../lib/api';
 import { FooterWaveDivider } from '../common/WaveDivider';
 
 interface ContactPageProps {
@@ -31,19 +31,31 @@ const ContactPage: React.FC<ContactPageProps> = ({
   const [topic, setTopic] = useState<ContactTopic>('Order & Delivery Support');
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<ContactSubmissionReceipt | null>(null);
+  const [receipt, setReceipt] = useState<ContactResult | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const payload = { name, email, topic, message };
-    const validation = validateContactForm(payload);
-    if (!validation.valid) {
-      setError(validation.error ?? 'Please fill in all required fields.');
-      return;
-    }
-    setError(null);
-    setReceipt(buildContactReceipt(payload));
-  };
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const payload = { name, email, topic, message };
+      const validation = validateContactForm(payload);
+      if (!validation.valid) {
+        setError(validation.error ?? 'Please fill in all required fields.');
+        return;
+      }
+      setError(null);
+      setSubmitting(true);
+      try {
+        const result = await submitContact(payload);
+        setReceipt(result);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to send message.');
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [name, email, topic, message]
+  );
 
   const handleReset = () => {
     setName('');
@@ -302,10 +314,24 @@ const ContactPage: React.FC<ContactPageProps> = ({
                     <button
                       type="submit"
                       data-testid="contact-submit"
-                      className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#111111] text-white text-[13.5px] font-semibold hover:bg-[#3D8A9C] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                      disabled={submitting}
+                      className={`w-full sm:w-auto px-7 py-3 rounded-full font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 ${
+                        submitting
+                          ? 'bg-[#111111]/40 text-[#111111]/60 cursor-not-allowed'
+                          : 'bg-[#111111] text-white hover:bg-[#3D8A9C]'
+                      }`}
                     >
-                      <Send className="w-4 h-4" aria-hidden="true" />
-                      <span>Send Message</span>
+                      {submitting ? (
+                        <>
+                          <Send className="w-4 h-4" aria-hidden="true" />
+                          <span>Sending…</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" aria-hidden="true" />
+                          <span>Send Message</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>

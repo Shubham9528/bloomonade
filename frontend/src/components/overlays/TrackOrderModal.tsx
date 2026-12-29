@@ -1,18 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Mail, X } from 'lucide-react';
+import { Mail, X, Download } from 'lucide-react';
+import { trackOrder, downloadInvoiceUrl, type OrderStatus } from '../../lib/api';
 
 interface TrackOrderModalProps {
   open: boolean;
   onClose: () => void;
-}
-
-interface OrderStatus {
-  order_number: string;
-  status: string;
-  payment_status: string;
-  total: number;
-  estimated_delivery: string;
-  created_at: string;
 }
 
 type RequestState = 'idle' | 'loading' | 'success' | 'error';
@@ -59,19 +51,12 @@ const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
     }
   }, [open]);
 
-  const trackOrder = useCallback(async (value: string) => {
+  const trackOrderValue = useCallback(async (value: string) => {
     setRequestState('loading');
     setError(null);
     setOrder(null);
     try {
-      const response = await fetch(`/api/orders/${encodeURIComponent(value)}/status`);
-      if (!response.ok) {
-        const detail = await response
-          .json()
-          .catch(() => ({ message: `Unable to track order ${value}.` }));
-        throw new Error(detail.message || `Unable to track order ${value}.`);
-      }
-      const data: OrderStatus = await response.json();
+      const data: OrderStatus = await trackOrder(value);
       setOrder(data);
       setRequestState('success');
     } catch (err) {
@@ -82,16 +67,22 @@ const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
     }
   }, []);
 
+  const handleDownloadInvoice = () => {
+    if (!order?.orderId) return;
+    const url = downloadInvoiceUrl(order.orderId);
+    window.location.href = url;
+  };
+
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const value = orderNumber.trim();
     if (!value) {
       setError('Please enter an order number.');
       return;
     }
-    trackOrder(value);
+    trackOrderValue(value);
   };
 
   const resetSearch = () => {
@@ -159,7 +150,7 @@ const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
                     Order ID
                   </p>
                   <p className="mt-1 font-mono text-[15px] font-semibold text-[#111111]">
-                    {order.order_number}
+                    {order.orderNumber}
                   </p>
                 </div>
                 <div>
@@ -176,7 +167,7 @@ const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
                       Payment
                     </p>
                     <p className="mt-1 font-semibold text-[13px] text-[#111111]">
-                      {order.payment_status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+                      {order.paymentStatus.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
                     </p>
                   </div>
                   <div>
@@ -193,15 +184,26 @@ const TrackOrderModal: React.FC<TrackOrderModalProps> = ({
                     Estimated delivery
                   </p>
                   <p className="mt-1 font-semibold text-[13px] text-[#111111]">
-                    {order.estimated_delivery}
+                    {order.estimatedDelivery ?? '—'}
                   </p>
                 </div>
+                {order.paymentStatus === 'paid' && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadInvoice}
+                    disabled={!order.orderId}
+                    className="w-full px-4 py-2.5 rounded-full border border-[#111111]/25 text-[#111111] text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-[#FAF5EC] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                    Download Invoice
+                  </button>
+                )}
                 <div className="pt-3 border-t border-[#111111]/10">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#39A1AC]">
                     Placed on
                   </p>
                   <p className="mt-1 text-[13px] text-[#111111]/80">
-                    {new Date(order.created_at).toLocaleDateString('en-IN', {
+                    {new Date(order.createdAt).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',

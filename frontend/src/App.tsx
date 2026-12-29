@@ -7,12 +7,13 @@ const SearchModal = lazy(() => import('./components/overlays/SearchModal'));
 const PolicyModal = lazy(() => import('./components/overlays/PolicyModal'));
 const PrApplicationModal = lazy(() => import('./components/overlays/PrApplicationModal'));
 const TrackOrderModal = lazy(() => import('./components/overlays/TrackOrderModal'));
+const CheckoutFlow = lazy(() => import('./components/overlays/CheckoutFlow'));
 import HomePage from './components/pages/HomePage';
-
-const AboutPage = lazy(() => import('./components/pages/AboutPage'));
-const ContactPage = lazy(() => import('./components/pages/ContactPage'));
-const AllFlavoursPage = lazy(() => import('./components/pages/AllFlavoursPage'));
-const ProductPage = lazy(() => import('./components/pages/ProductPage'));
+import AboutPage from './components/pages/AboutPage';
+import ContactPage from './components/pages/ContactPage';
+import AllFlavoursPage from './components/pages/AllFlavoursPage';
+import ProductPage from './components/pages/ProductPage';
+import { OtpProvider } from './hooks/useOtp';
 import { useCart } from './hooks/useCart';
 import { useWishlist } from './hooks/useWishlist';
 import { useNav } from './hooks/useNav';
@@ -39,6 +40,7 @@ function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [trackOrderOpen, setTrackOrderOpen] = useState(false);
+  const [checkoutFlowOpen, setCheckoutFlowOpen] = useState(false);
   const [selectedProductVariant, setSelectedProductVariant] = useState<CanVariant | null>(null);
   const [prModalOpen, setPrModalOpen] = useState(false);
   const [openPolicy, setOpenPolicy] = useState<PolicyItem | null>(null);
@@ -103,6 +105,7 @@ function App() {
 
   const handleCheckout = useCallback(() => {
     setCartOpen(false);
+    setCheckoutFlowOpen(true);
   }, []);
 
   const handleClosePolicy = useCallback(() => {
@@ -229,7 +232,8 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#3D8A9C]">
+    <OtpProvider>
+      <div className="min-h-screen w-full flex flex-col bg-[#3D8A9C]">
       <Header
         cartCount={itemCount}
         isAboutActive={activePage === 'about'}
@@ -317,7 +321,16 @@ function App() {
           />
         </Suspense>
       )}
-    </div>
+      {checkoutFlowOpen && (
+        <Suspense fallback={null}>
+          <CheckoutFlow
+            cart={cart}
+            onClose={() => setCheckoutFlowOpen(false)}
+          />
+        </Suspense>
+      )}
+      </div>
+    </OtpProvider>
   );
 }
 

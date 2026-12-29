@@ -36,6 +36,8 @@ import {
   getSeedReviewsForProduct,
 } from '../../utils/productPageLogic';
 import type { ProductReview, ReviewSortOption } from '../../utils/productPageLogic';
+import { getProduct, listReviews, submitReview } from '../../lib/api';
+import type { ReviewItem } from '../../lib/api';
 import { FolkCanSvg } from '../common/FolkCanSvg';
 import { PincodeChecker } from '../common/PincodeChecker';
 import { ProductCard } from '../common/ProductCard';
@@ -54,6 +56,23 @@ interface ProductPageProps {
 
 const REVIEWS_PER_PAGE = 5;
 
+/**
+ * Map a backend ReviewItem (createdAt ISO, reviewerName) to the local
+ * ProductReview presentation shape used by the reviews UI.
+ */
+function toProductReview(item: ReviewItem): ProductReview {
+  const d = new Date(item.createdAt);
+  return {
+    id: item.id,
+    author: item.reviewerName,
+    rating: item.rating as 1 | 2 | 3 | 4 | 5,
+    date: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`,
+    timestamp: d.getTime(),
+    comment: item.comment,
+    verified: true,
+  };
+}
+
 const ProductPage: React.FC<ProductPageProps> = ({
   product,
   isWishlisted,
@@ -71,6 +90,10 @@ const ProductPage: React.FC<ProductPageProps> = ({
   const [qty, setQty] = useState(1);
   const [shareCopied, setShareCopied] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState<Error | null>(null);
+  const [backendProductId, setBackendProductId] = useState<string | null>(null);
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   const [reviews, setReviews] = useState<ProductReview[]>(() =>
     getSeedReviewsForProduct(product)
@@ -119,6 +142,64 @@ const ProductPage: React.FC<ProductPageProps> = ({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDraftError(null);
   }, [product]);
+
+  // Resolve the backend product UUID for this variant so reviews can be
+  // posted to /api/reviews (the backend requires productId as a UUID).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const dto = await getProduct(product.variant);
+        if (!cancelled) setBackendProductId(dto.id);
+      } catch {
+        if (!cancelled) setBackendProductId(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [product.variant]);
+
+  // Fetch reviews for this product from the backend, falling back to the
+  // local seed reviews when the backend is unreachable or the product has
+  // no backend record.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!backendProductId) {
+        setReviews(getSeedReviewsForProduct(product));
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setReviewsLoading(false);
+        setReviewsError(null);
+        return;
+      }
+      try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setReviewsLoading(true);
+        setReviewsError(null);
+        const data = await listReviews({
+          productId: backendProductId,
+          page: 1,
+          limit: 100,
+        });
+        if (!cancelled) {
+          setReviews(data.reviews.map(toProductReview));
+          setReviewsLoading(false);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setReviewsError(
+            err instanceof Error ? err : new Error(String(err)),
+          );
+          setReviews(getSeedReviewsForProduct(product));
+          setReviewsLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [backendProductId, product]);
 
   useEffect(() => {
     if (!writeOpen) return;
@@ -212,7 +293,7 @@ const ProductPage: React.FC<ProductPageProps> = ({
     window.setTimeout(() => setShareCopied(false), 2000);
   };
 
-  const handleReviewSubmit = (e: React.FormEvent) => {
+  const handleReviewSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const res = buildCustomerReview({
       author: draftName,
@@ -223,15 +304,34 @@ const ProductPage: React.FC<ProductPageProps> = ({
       setDraftError(res.error ?? 'Please complete all fields.');
       return;
     }
-    setReviews((prev) => [res.review!, ...prev]);
-    setStarFilter(null);
-    setSortBy('recent');
-    setReviewPage(1);
-    setWriteOpen(false);
-    setDraftName('');
-    setDraftRating(5);
-    setDraftComment('');
+    if (!backendProductId) {
+      setDraftError('Cannot submit review right now — please try again later.');
+      return;
+    }
+    setSubmittingReview(true);
     setDraftError(null);
+    try {
+      const created = await submitReview({
+        productId: backendProductId,
+        variant: product.variant,
+        reviewerName: draftName,
+        rating: draftRating,
+        comment: draftComment,
+      });
+      setReviews((prev) => [toProductReview(created), ...prev]);
+      setStarFilter(null);
+      setSortBy('recent');
+      setReviewPage(1);
+      setWriteOpen(false);
+      setDraftName('');
+      setDraftRating(5);
+      setDraftComment('');
+      setDraftError(null);
+    } catch (err) {
+      setDraftError(err instanceof Error ? err.message : 'Failed to submit review.');
+    } finally {
+      setSubmittingReview(false);
+    }
   };
 
   const scrollToReviews = () => {
@@ -635,6 +735,17 @@ const ProductPage: React.FC<ProductPageProps> = ({
             Customer Reviews
           </h2>
 
+          {reviewsLoading && (
+            <p className="text-center text-[13px] text-[#111111]/50 mb-6">
+              Loading reviews…
+            </p>
+          )}
+          {reviewsError && !reviewsLoading && (
+            <p className="py-8 text-center text-[13px] text-[#B82438]">
+              Couldn’t load reviews — showing preview reviews.
+            </p>
+          )}
+
           {/* 3-Column Rating Summary */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center pb-8 border-b border-[#111111]/12">
             {/* Average Rating */}
@@ -973,9 +1084,10 @@ const ProductPage: React.FC<ProductPageProps> = ({
                 </button>
                 <button
                   type="submit"
+                  disabled={submittingReview}
                   className="px-7 py-2.5 rounded-full bg-[#3D8A9C] text-white text-[13px] font-bold hover:bg-[#2E8E99] transition-colors cursor-pointer"
                 >
-                  Submit Review
+                  {submittingReview ? 'Submitting…' : 'Submit Review'}
                 </button>
               </div>
             </form>

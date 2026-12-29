@@ -1,4 +1,3 @@
-import React from 'react';
 import type { VolumeOption } from '../../data/folkData';
 
 interface VolumeSelectorProps {

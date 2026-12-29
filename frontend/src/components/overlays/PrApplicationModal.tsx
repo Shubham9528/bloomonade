@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Sparkles, X } from 'lucide-react';
 import { TOP_TEN_FLAVOURS } from '../../data/folkData';
 import {
-  buildPrSubmissionSummary,
   validatePrApplication,
   type PrAudienceTier,
   type PrSocialPlatform,
-  type PrSubmissionSummary,
 } from '../../utils/prApplicationLogic';
 import { PR_AUDIENCE_TIERS, PR_SOCIAL_PLATFORMS } from '../../utils/prApplicationLogic';
+import { submitPrApplication } from '../../lib/api';
+import type { PRResult } from '../../lib/api';
 
 interface PrApplicationModalProps {
   open: boolean;
@@ -16,6 +16,13 @@ interface PrApplicationModalProps {
 }
 
 const INITIAL_FLAVOUR = 'Surprise Trio (Our Pick)';
+
+/** Extract a representative follower count from the audience tier label. */
+function parseFollowerCount(tier: string): number | undefined {
+  const match = tier.match(/(\d+)K/);
+  if (!match) return undefined;
+  return parseInt(match[1], 1) * 1000;
+}
 
 const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
   open,
@@ -32,10 +39,11 @@ const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
   const [preferredFlavour, setPreferredFlavour] = useState(INITIAL_FLAVOUR);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState<PrSubmissionSummary | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<PRResult | null>(null);
 
   const handleClose = useCallback(() => {
-    if (submitted) {
+    if (result) {
       setFullName('');
       setEmail('');
       setContactNo('');
@@ -46,12 +54,12 @@ const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
       setPreferredFlavour(INITIAL_FLAVOUR);
       setNote('');
       setError(null);
-      setSubmitted(null);
+      setResult(null);
     } else {
       setError(null);
     }
     onClose();
-  }, [submitted, onClose]);
+  }, [result, onClose]);
 
   const handleCancel = useCallback(
     (event: Event) => {
@@ -79,29 +87,52 @@ const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
 
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const payload = {
-      fullName,
-      email,
-      contactNo,
-      platform,
-      handle,
-      audienceTier,
-      city,
-      preferredFlavour,
-      note,
-    };
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const payload = {
+        fullName,
+        email,
+        contactNo,
+        platform,
+        handle,
+        audienceTier,
+        city,
+        preferredFlavour,
+        note,
+      };
 
-    const validation = validatePrApplication(payload);
-    if (!validation.valid) {
-      setError(validation.error ?? 'Please fill in all required fields.');
-      return;
-    }
+      const validation = validatePrApplication(payload);
+      if (!validation.valid) {
+        setError(validation.error ?? 'Please fill in all required fields.');
+        return;
+      }
 
-    setError(null);
-    setSubmitted(buildPrSubmissionSummary(payload));
-  };
+      setError(null);
+      setSubmitting(true);
+
+      // Map frontend fields to backend schema
+      const backendInput = {
+        creatorName: fullName.trim(),
+        creatorEmail: email.trim(),
+        creatorPhone: contactNo.trim() || undefined,
+        socialMediaHandles: { [platform]: handle.trim() },
+        followerCount: parseFollowerCount(audienceTier),
+        category: preferredFlavour,
+        message: note.trim() || 'No message provided.',
+      };
+
+      try {
+        const res = await submitPrApplication(backendInput);
+        setResult(res);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to submit application.');
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [fullName, email, contactNo, platform, handle, audienceTier, city, preferredFlavour, note]
+  );
 
   const resetForm = () => {
     setFullName('');
@@ -114,7 +145,7 @@ const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
     setPreferredFlavour(INITIAL_FLAVOUR);
     setNote('');
     setError(null);
-    setSubmitted(null);
+    setResult(null);
   };
 
   return (
@@ -158,18 +189,18 @@ const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
           </div>
 
           <div className="p-5 sm:p-8 bg-white">
-            {submitted ? (
+            {result ? (
               <div data-testid="pr-modal-success" className="py-4 text-center space-y-4">
                 <CheckCircle2 className="w-12 h-12 text-[#3B8D67] mx-auto" />
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#39A1AC]">
-                    Reference ID · {submitted.referenceId}
+                    Reference ID · {result.referenceId}
                   </p>
                   <h3 className="mt-1 font-bold text-[22px] text-[#111111]">
                     Application Received!
                   </h3>
                   <p className="mt-2 text-[14px] leading-[1.6] text-[#111111]/80 max-w-[400px] mx-auto">
-                    Thank you, <span className="font-semibold text-[#111111]">{submitted.fullName}</span>. Our PR team received your {submitted.platform} request ({submitted.normalizedHandle}) for <span className="font-semibold text-[#111111]">{submitted.preferredFlavour}</span> in {submitted.city}.
+                    Thank you, <span className="font-semibold text-[#111111]">{result.creatorName}</span>. Our PR team received your application (status: <span className="font-semibold text-[#111111]">{result.status}</span>) and will reach out to <span className="font-semibold text-[#111111]">{result.creatorEmail}</span> shortly.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -390,9 +421,14 @@ const PrApplicationModal: React.FC<PrApplicationModalProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-7 py-2.5 rounded-full bg-[#111111] text-white text-[13px] font-semibold hover:bg-[#3D8A9C] transition-colors cursor-pointer"
+                    disabled={submitting}
+                    className={`w-full sm:w-auto px-7 py-2.5 rounded-full font-semibold transition-colors cursor-pointer shrink-0 ${
+                      submitting
+                        ? 'bg-[#111111]/40 text-[#111111]/60 cursor-not-allowed'
+                        : 'bg-[#111111] text-white hover:bg-[#3D8A9C]'
+                    }`}
                   >
-                    Submit Application
+                    {submitting ? 'Submitting…' : 'Submit Application'}
                   </button>
                 </div>
               </form>

@@ -1,10 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import {
-  FEATURED_LEMONADES,
-  TOP_TEN_FLAVOURS,
-} from '../../data/folkData';
 import type { ProductItem } from '../../data/folkData';
+import { useProducts } from '../../hooks/useProducts';
 import {
   FLAVOUR_SORT_OPTIONS,
   getCollectionGridClass,
@@ -68,10 +65,9 @@ const AllFlavoursPage: React.FC<AllFlavoursPageProps> = ({
   const [mobileCols, setMobileCols] = useState<MobileColumnCount>(2);
   const [desktopCols, setDesktopCols] = useState<DesktopColumnCount>(4);
 
-  const catalog = useMemo(
-    () => [...TOP_TEN_FLAVOURS, ...FEATURED_LEMONADES],
-    []
-  );
+  const { products } = useProducts();
+
+  const catalog = products;
 
   const sortedFlavours = useMemo(
     () => sortFlavours(catalog, sortBy),
