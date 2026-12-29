@@ -59,9 +59,9 @@ export function verifyRazorpaySignature(
   signature: string,
 ): boolean {
   const env = getEnv()
-  const secret = env.RAZORPAY_WEBHOOK_SECRET
+  const secret = env.RAZORPAY_KEY_SECRET
   if (!secret) {
-    throw new Error('RAZORPAY_WEBHOOK_SECRET is not configured')
+    throw new Error('RAZORPAY_KEY_SECRET is not configured')
   }
 
   const body = `${orderId}|${paymentId}`

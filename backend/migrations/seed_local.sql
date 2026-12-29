@@ -3,11 +3,14 @@
 --   psql -U postgres -d bloomonade -f migrations/seed_local.sql
 
 -- 1. Company details (used on GST invoices)
+-- Guarded with WHERE NOT EXISTS so re-running the seed does not duplicate rows.
+-- company_details has no unique constraint, so ON CONFLICT would never fire.
 INSERT INTO company_details (
   company_gstn, company_name, company_address, company_email, company_phone,
   bank_name, bank_ifsc, bank_account_no, support_email, support_phone,
   terms_conditions, is_active
-) VALUES (
+)
+SELECT
   '24ABECA7383E1ZQ',
   'AQVITAL BEVERAGES PRIVATE LIMITED',
   '54, Radhekrishna Industrial Estate 1, Opp. Adarsh Silver Ind Est, Ahmedabad, Gujarat, 382430',
@@ -20,13 +23,13 @@ INSERT INTO company_details (
   '+91 99747 37390',
   'All prices are inclusive of applicable taxes. Pack discounts and seasonal promotions apply automatically at checkout. Orders are dispatched within 24-48 business hours.',
   TRUE
-) ON CONFLICT DO NOTHING;
+WHERE NOT EXISTS (SELECT 1 FROM company_details);
 
 -- 2. Default admin user (password: change-me-in-production, bcrypt hash)
 -- Hash of 'change-me-in-production' with bcrypt salt 10
 INSERT INTO admin_users (email, password_hash, role, full_name, is_active) VALUES (
   'admin@bloomonade.in',
-  '$2a$10$K9Q3X7p2R5m8N1vL4j6W9Oe2Y7tR8uI3oP6sA9dF1cH2bN4mL5kJ',
+  '$2a$10$dpHPozqv8x2B91RPioAYXOgbSGv.tZHkj0QUFc/hW2kAUi6rDfzYq',
   'admin',
   'Admin User',
   TRUE

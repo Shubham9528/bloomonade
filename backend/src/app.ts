@@ -46,6 +46,15 @@ export function createApp() {
   // Compression
   app.use(compression())
 
+  // Razorpay webhook — needs raw body for signature verification.
+  // Must come before express.json() so the raw body is preserved
+  // for HMAC verification, and before app.use('/api', prRoutes).
+  app.use(
+    '/api/webhooks/razorpay',
+    express.raw({ type: 'application/json' }),
+    webhookRouter,
+  )
+
   // Body parsing
   app.use(express.json({ limit: '10mb' }))
   app.use(express.urlencoded({ extended: true }))
@@ -90,16 +99,8 @@ export function createApp() {
   app.use('/api/invoices', invoiceRoutes)
   app.use('/api/contact', contactRoutes)
   app.use('/api/reviews', reviewRoutes)
-  // Razorpay webhook — needs raw body for signature verification
-// Must be registered BEFORE app.use('/api', prRoutes) because
-// prRoutes applies adminAuth middleware to all /api paths.
-app.use(
-  '/api/webhooks/razorpay',
-  express.raw({ type: 'application/json' }),
-  webhookRouter,
-)
 
-app.use('/api', prRoutes)
+  app.use('/api', prRoutes)
 
   // 404 for unknown routes
   app.use((_req, res) => {

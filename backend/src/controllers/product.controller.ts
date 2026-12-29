@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express'
-import type { ApiResponse } from '../types'
+import type { ApiResponse, ProductDTO } from '../types'
 import { successResponse, errorResponse } from '../utils/response'
 import { ProductService } from '../services/product.service'
 import { asyncHandler } from '../middleware/error.handler'
@@ -18,5 +18,3 @@ export class ProductController {
     res.json(response)
   })
 }
-
-import type { ProductDTO } from '../types'

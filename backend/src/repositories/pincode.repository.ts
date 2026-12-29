@@ -2,31 +2,6 @@ import { BaseRepository } from './base.repository'
 import type { CheckPincodeResult, PincodeZoneDTO } from '../types'
 
 export class PincodeRepository extends BaseRepository {
-  static async findByPrefix(prefix: string): Promise<PincodeZoneDTO | null> {
-    // Match longest prefix first (1–3 digits)
-    const result = await this.query(
-      `SELECT id, pincode_prefix as "pincodePrefix", zone, region_label as "regionLabel",
-              delivery_fee as "deliveryFee", estimated_delivery as "estimatedDelivery", is_active as "isActive"
-       FROM pincode_zones
-       WHERE is_active = TRUE
-       ORDER BY LENGTH(pincode_prefix) DESC, pincode_prefix ASC
-       LIMIT 1`
-    )
-
-    if (result.rows.length === 0) return null
-
-    const row = result.rows[0]
-    return {
-      id: row.id,
-      pincodePrefix: row.pincodePrefix,
-      zone: row.zone,
-      regionLabel: row.regionLabel,
-      deliveryFee: row.deliveryFee,
-      estimatedDelivery: row.estimatedDelivery,
-      isActive: row.isActive,
-    }
-  }
-
   static async checkPincode(rawPincode: string): Promise<CheckPincodeResult> {
     const normalized = rawPincode.replace(/\s+/g, '').trim()
 

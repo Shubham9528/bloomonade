@@ -4,7 +4,7 @@ import { OrderItemRepository } from '../repositories/order_item.repository'
 import { ProductRepository } from '../repositories/product.repository'
 import { PincodeRepository } from '../repositories/pincode.repository'
 import { generateOrderNumber } from '../utils/orderNumber'
-import { computeItemPricing } from '../utils/pricing'
+import { computeItemPricing, computePricing, type PricingInputs } from '../utils/pricing'
 import { OTPService } from './otp.service'
 import { NotFoundError, ConflictError } from '../utils/errors'
 
@@ -90,11 +90,8 @@ export class OrderService {
       )
 
       // Validate each item and compute pricing
-      let subtotal = 0
-      let totalDiscount = 0
-      let totalCGST = 0
-      let totalSGST = 0
-      let totalIGST = 0
+      const sellerState = process.env.SELLER_STATE || 'Gujarat'
+      const pricingInputs: PricingInputs[] = []
       const orderItems: Array<{
         productId: string
         variant: string
@@ -133,7 +130,7 @@ export class OrderService {
 
         const packDiscountPct = item.packOption === '4-pack' ? 5 : item.packOption === '12-pack' ? 10 : 0
 
-        const pricing = computeItemPricing(
+        const itemPricing = computeItemPricing(
           product.price,
           volumeOption.priceMultiplier,
           item.packSize,
@@ -141,8 +138,15 @@ export class OrderService {
           item.quantity,
         )
 
-        subtotal += pricing.lineTotal
-        totalDiscount += pricing.itemDiscount
+        pricingInputs.push({
+          basePrice: product.price,
+          volumeMultiplier: volumeOption.priceMultiplier,
+          packSize: item.packSize,
+          packDiscountPct,
+          gstRate: Number(product.gst_rate ?? 5),
+          quantity: item.quantity,
+          isSameState: placeOfSupply === sellerState,
+        })
 
         orderItems.push({
           productId: item.productId,
@@ -154,30 +158,12 @@ export class OrderService {
           volumeLabel: item.volumeLabel,
           volumeMultiplier: volumeOption.priceMultiplier,
           quantity: item.quantity,
-          unitPrice: pricing.unitPrice,
-          totalPrice: pricing.lineTotal,
+          unitPrice: itemPricing.unitPrice,
+          totalPrice: itemPricing.lineTotal,
         })
       }
 
-      // GST calculation
-      const isSameState = placeOfSupply === (process.env.SELLER_STATE || 'Gujarat')
-      const gstRate = 5 // default GST rate, should come from product/company
-
-      let taxableAmount = subtotal
-      let cgstAmount = 0
-      let sgstAmount = 0
-      let igstAmount = 0
-
-      if (isSameState) {
-        cgstAmount = Math.round(taxableAmount * (gstRate / 2) / 100)
-        sgstAmount = Math.round(taxableAmount * (gstRate / 2) / 100)
-      } else {
-        igstAmount = Math.round(taxableAmount * gstRate / 100)
-      }
-
-      const deliveryFee = subtotal >= 99900 ? 0 : 7900
-      const roundOff = 0
-      const total = taxableAmount + cgstAmount + sgstAmount + igstAmount + deliveryFee + roundOff
+      const orderPricing = computePricing(pricingInputs, sellerState, placeOfSupply ?? '')
 
       // 4. Create order
       const orderNumber = generateOrderNumber()
@@ -199,15 +185,15 @@ export class OrderService {
           customerPhone,
           'pending',
           'unpaid',
-          subtotal,
-          totalDiscount,
-          deliveryFee,
-          taxableAmount,
-          cgstAmount,
-          sgstAmount,
-          igstAmount,
-          roundOff,
-          total,
+          orderPricing.subtotal,
+          orderPricing.discount,
+          orderPricing.deliveryFee,
+          orderPricing.taxableAmount,
+          orderPricing.cgstAmount,
+          orderPricing.sgstAmount,
+          orderPricing.igstAmount,
+          orderPricing.roundOff,
+          orderPricing.total,
           JSON.stringify(billingAddress),
           JSON.stringify(shippingAddress),
           placeOfSupply ?? null,

@@ -5,6 +5,7 @@ import { logger } from '../middleware/error.handler'
 
 const OTP_TTL_SECONDS = 600 // 10 minutes
 const OTP_MAX_SENDS = 3 // max 3 sends per TTL window per email
+const OTP_MAX_VERIFY_ATTEMPTS = 5 // max failed verify attempts per OTP window per email
 
 export interface SendOTPResult {
   message: string
@@ -71,6 +72,16 @@ export class OTPService {
     const normalizedEmail = email.toLowerCase().trim()
     const otpKey = `otp:${normalizedEmail}`
     const verifiedKey = `otp_verified:${normalizedEmail}`
+    const failuresKey = `otp_failures:${normalizedEmail}`
+
+    // Block if too many failed verification attempts within the OTP window
+    const failures = await redis.get(failuresKey)
+    if (failures && Number(failures) >= OTP_MAX_VERIFY_ATTEMPTS) {
+      const ttl = await redis.ttl(failuresKey)
+      throw new Error(
+        `Too many failed OTP attempts. Please request a new OTP. Try again in ${ttl} seconds.`,
+      )
+    }
 
     const storedHash = await redis.get(otpKey)
     if (!storedHash) {
@@ -79,11 +90,18 @@ export class OTPService {
 
     const isValid = await compareOTP(otp, storedHash)
     if (!isValid) {
+      // Track failed attempt; expire with the OTP window
+      const count = await redis.incr(failuresKey)
+      if (count === 1) {
+        await redis.expire(failuresKey, OTP_TTL_SECONDS)
+      }
       throw new Error('Invalid OTP. Please try again.')
     }
 
     // Consume OTP (delete after single use)
     await redis.del(otpKey)
+    // Clear failure counter on successful verification
+    await redis.del(failuresKey)
 
     // Set verification flag valid for 10 minutes
     await redis.set(verifiedKey, '1', 'EX', OTP_TTL_SECONDS)

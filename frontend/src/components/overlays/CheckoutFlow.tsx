@@ -18,7 +18,7 @@ export function CheckoutFlow({ cart, onClose }: CheckoutFlowProps) {
     reset: resetCheckout,
   } = useCheckout();
 
-  const [stage, setStage] = useState<'idle' | 'details' | 'otp' | 'payment' | 'confirmed' | 'error'>('idle');
+  const [stage, setStage] = useState<'idle' | 'details' | 'otp' | 'payment' | 'confirmed' | 'error'>('details');
   const [details, setDetails] = useState<{
     customerName: string;
     customerEmail: string;

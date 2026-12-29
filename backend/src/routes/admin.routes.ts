@@ -4,8 +4,16 @@ import { AdminController } from '../controllers/admin.controller'
 import { validate } from '../middleware/validation.middleware'
 import { adminAuth } from '../middleware/admin.auth'
 import { adminRole } from '../middleware/admin.role'
+import { rateLimit } from '../middleware/rate.limit.middleware'
 
 const router = Router()
+
+// Stricter rate limit on admin login to prevent brute force: 5 attempts / 15 min per IP
+const adminLoginRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => `admin:login:${req.ip ?? 'unknown'}`,
+})
 
 const adminLoginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -14,6 +22,7 @@ const adminLoginSchema = z.object({
 
 router.post(
   '/login',
+  adminLoginRateLimit,
   validate({ body: adminLoginSchema }),
   AdminController.login,
 )
