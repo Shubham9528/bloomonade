@@ -90,14 +90,16 @@ export function createApp() {
   app.use('/api/invoices', invoiceRoutes)
   app.use('/api/contact', contactRoutes)
   app.use('/api/reviews', reviewRoutes)
-  app.use('/api', prRoutes)
-
   // Razorpay webhook — needs raw body for signature verification
-  app.use(
-    '/api/webhooks/razorpay',
-    express.raw({ type: 'application/json' }),
-    webhookRouter,
-  )
+// Must be registered BEFORE app.use('/api', prRoutes) because
+// prRoutes applies adminAuth middleware to all /api paths.
+app.use(
+  '/api/webhooks/razorpay',
+  express.raw({ type: 'application/json' }),
+  webhookRouter,
+)
+
+app.use('/api', prRoutes)
 
   // 404 for unknown routes
   app.use((_req, res) => {
