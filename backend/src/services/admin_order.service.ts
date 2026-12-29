@@ -1,7 +1,8 @@
 import { AdminOrderRepository } from '../repositories/admin_order.repository'
 import { OrderRepository } from '../repositories/order.repository'
 import { PaymentRepository } from '../repositories/payment.repository'
-import { NotFoundError, ConflictError } from '../utils/errors'
+import { getRazorpayClient } from '../utils/razorpay'
+import { AppError, NotFoundError, ConflictError } from '../utils/errors'
 
 export interface OrderFilter {
   status?: string
@@ -73,11 +74,19 @@ export class AdminOrderService {
       throw new ConflictError('Order is not paid, cannot refund')
     }
 
-    // TODO: Integrate Razorpay refund API here when ready
-    // const refund = await razorpay.payments.refund(razorpay_payment_id, {
-    //   amount,
-    //   reason: reason || 'Customer refund',
-    // })
+    // Create refund with Razorpay first; only update local DB on success.
+    let razorpayRefund: any
+    try {
+      const razorpay = getRazorpayClient()
+      razorpayRefund = await razorpay.payments.refund(razorpay_payment_id, {
+        amount,
+      })
+    } catch (err) {
+      throw new AppError(
+        `Razorpay refund failed: ${err instanceof Error ? err.message : String(err)}`,
+        502,
+      )
+    }
 
     const updatedOrder = await OrderRepository.updatePayment(orderId, {
       paymentStatus: 'refunded',
@@ -95,10 +104,11 @@ export class AdminOrderService {
     return {
       order: updatedOrder,
       refund: {
-        paymentId: razorpay_payment_id,
-        amount,
+        id: razorpayRefund.id,
+        paymentId: razorpayRefund.payment_id,
+        amount: razorpayRefund.amount,
         reason,
-        status: 'refunded', // TODO: replace with actual Razorpay refund status
+        status: razorpayRefund.status,
       },
     }
   }

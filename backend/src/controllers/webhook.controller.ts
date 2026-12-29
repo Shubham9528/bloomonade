@@ -16,8 +16,16 @@ export class WebhookController {
       }
 
       // Express parses JSON body; we need raw body for signature verification.
-      // This route should be registered with express.raw() middleware in app.ts.
-      const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
+      // This route is registered with express.raw() middleware in app.ts, so
+      // req.body is a Buffer. Convert it back to the original UTF-8 string.
+      let rawBody: string
+      if (Buffer.isBuffer(req.body)) {
+        rawBody = req.body.toString('utf8')
+      } else if (typeof req.body === 'string') {
+        rawBody = req.body
+      } else {
+        rawBody = JSON.stringify(req.body)
+      }
 
       await PaymentService.handleWebhook(rawBody, signature)
 

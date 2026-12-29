@@ -68,6 +68,8 @@ export class OrderService {
       throw new ConflictError(pincodeResult.message || 'Delivery not available for this pincode.')
     }
 
+    const estimatedDelivery = pincodeResult.estimatedDelivery ?? null
+
     // 3. Fetch products and compute pricing inside a transaction
     const client = await getClient()
     try {
@@ -185,11 +187,11 @@ export class OrderService {
           status, payment_status,
           subtotal, discount, delivery_fee, taxable_amount,
           cgst_amount, sgst_amount, igst_amount, round_off, total,
-          billing_address, shipping_address, place_of_supply, customer_gstn, notes
+          billing_address, shipping_address, place_of_supply, customer_gstn, notes, estimated_delivery
         ) VALUES (
           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
-          $16, $17, $18, $19, $20
-        ) RETURNING id, order_number, total, payment_status, status`,
+          $16, $17, $18, $19, $20, $21
+        ) RETURNING id, order_number, total, payment_status, status, estimated_delivery`,
         [
           orderNumber,
           customerName,
@@ -211,6 +213,7 @@ export class OrderService {
           placeOfSupply ?? null,
           customerGstn ?? null,
           notes ?? null,
+          estimatedDelivery,
         ],
       )
 
