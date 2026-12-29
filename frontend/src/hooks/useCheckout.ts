@@ -57,15 +57,18 @@ export function useCheckout(): UseCheckoutReturn {
         // Map cart items to backend CheckoutInput items
         const items = cart.map((entry) => {
           const product = entry.product as ProductItem & { backendProductId?: string };
-          const volumeOption = product.volumeOptions?.[0];
+          const volumeOption =
+            product.volumeOptions?.find((v) => v.value === entry.volumeValue) ??
+            product.volumeOptions?.[0];
           return {
             productId: product.backendProductId || product.id,
             variant: product.variant,
-            packOption: 'single',
-            packSize: 1,
-            volumeValue: volumeOption?.value || product.volume,
-            volumeLabel: volumeOption?.label || product.volume,
-            volumeMultiplier: volumeOption?.priceMultiplier || 1,
+            packOption: entry.packOption || 'single',
+            packSize: entry.packSize || 1,
+            volumeValue: entry.volumeValue || volumeOption?.value || product.volume,
+            volumeLabel: entry.volumeLabel || volumeOption?.label || product.volume,
+            volumeMultiplier:
+              entry.volumeMultiplier ?? volumeOption?.priceMultiplier ?? 1,
             quantity: entry.quantity,
           };
         });

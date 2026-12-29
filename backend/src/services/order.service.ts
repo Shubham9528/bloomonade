@@ -75,18 +75,19 @@ export class OrderService {
     try {
       await client.query('BEGIN')
 
-      // Lock product rows for stock check
-      const productIds = items.map((item) => item.productId)
+      // Lock product rows for stock check (match by variant string, since frontend
+      // may send a folkData variant key rather than a backend UUID)
+      const productIds = items.map((item) => item.variant)
       const productResult = await client.query(
         `SELECT id, variant, name, price, original_price, volume_options, gst_rate, stock
          FROM products
-         WHERE id = ANY($1::uuid[])
+         WHERE variant = ANY($1::text[])
          FOR UPDATE`,
         [productIds],
       )
 
       const products = new Map(
-        productResult.rows.map((row: any) => [row.id, row]),
+        productResult.rows.map((row: any) => [row.variant, row]),
       )
 
       // Validate each item and compute pricing
@@ -107,9 +108,9 @@ export class OrderService {
       }> = []
 
       for (const item of items) {
-        const product = products.get(item.productId)
+        const product = products.get(item.variant)
         if (!product) {
-          throw new NotFoundError(`Product ${item.productId} not found`)
+          throw new NotFoundError(`Product ${item.variant} not found`)
         }
 
         if (product.stock < item.quantity) {
@@ -149,7 +150,7 @@ export class OrderService {
         })
 
         orderItems.push({
-          productId: item.productId,
+          productId: product.id,
           variant: item.variant,
           name: product.name,
           packOption: item.packOption,
@@ -244,9 +245,10 @@ export class OrderService {
 
       // 6. Decrement stock
       for (const item of items) {
+        const product = products.get(item.variant)
         await client.query(
           `UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1`,
-          [item.quantity, item.productId],
+          [item.quantity, product.id],
         )
       }
 

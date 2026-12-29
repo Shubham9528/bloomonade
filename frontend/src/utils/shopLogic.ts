@@ -53,6 +53,7 @@ export function buildPackProductItem(
   return {
     ...product,
     id: `${product.id}-pack-${packSize}-${vol.value}`,
+    backendProductId: product.backendProductId ?? product.id,
     name: `${product.name} (${vol.label} × ${packSize})`,
     volume: `${packSize} × ${vol.value}`,
     price: packPrice,
@@ -63,12 +64,24 @@ export function buildPackProductItem(
 export interface CartEntry {
   product: ProductItem;
   quantity: number;
+  packSize?: number;
+  packOption?: string;
+  volumeValue?: string;
+  volumeLabel?: string;
+  volumeMultiplier?: number;
 }
 
 export function addItemToCart(
   cart: CartEntry[],
   product: ProductItem,
-  quantityToAdd = 1
+  quantityToAdd = 1,
+  packInfo?: {
+    packSize?: number;
+    packOption?: string;
+    volumeValue?: string;
+    volumeLabel?: string;
+    volumeMultiplier?: number;
+  }
 ): CartEntry[] {
   if (quantityToAdd <= 0) return cart;
   const existing = cart.find((entry) => entry.product.id === product.id);
@@ -79,7 +92,7 @@ export function addItemToCart(
         : entry
     );
   }
-  return [...cart, { product, quantity: quantityToAdd }];
+  return [...cart, { product, quantity: quantityToAdd, ...packInfo }];
 }
 
 export function updateCartQuantity(

@@ -36,9 +36,11 @@ export const OtpModal: React.FC<OtpModalProps> = ({
     }
   }, [open, initialEmail, reset, setEmail]);
 
-  if (step === 'verified' && token) {
-    onVerified(token);
-  }
+  useEffect(() => {
+    if (step === 'verified' && token) {
+      onVerified(token);
+    }
+  }, [step, token, onVerified]);
 
   const handleCancel = useCallback(
     (event: Event) => {

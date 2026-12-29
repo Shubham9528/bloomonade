@@ -8,8 +8,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartEntry[]>([]);
 
   const addToCart = useCallback(
-    (product: ProductItem, quantity = 1) => {
-      setCart((prev) => addItemToCart(prev, product, quantity));
+    (
+      product: ProductItem,
+      quantity = 1,
+      packInfo?: {
+        packSize?: number;
+        packOption?: string;
+        volumeValue?: string;
+        volumeLabel?: string;
+        volumeMultiplier?: number;
+      }
+    ) => {
+      setCart((prev) => addItemToCart(prev, product, quantity, packInfo));
     },
     []
   );

@@ -189,8 +189,8 @@ function App() {
                 onToggleWishlist={(productId: string) =>
                   toggleWishlist(productId as CanVariant)
                 }
-                onAddToCart={(product, qty, openCart) => {
-                  addToCart(product, qty);
+                onAddToCart={(product, qty, openCart, packInfo) => {
+                  addToCart(product, qty, packInfo);
                   if (openCart) setCartOpen(true);
                 }}
                 onBackHome={handleBackHome}
@@ -273,8 +273,8 @@ function App() {
           <ProductModal
             product={findProductByVariant(selectedProductVariant) ?? null}
             onClose={() => setSelectedProductVariant(null)}
-            onAddToCart={(product, qty) => {
-              addToCart(product, qty);
+            onAddToCart={(product, qty, packInfo) => {
+              addToCart(product, qty, packInfo);
               setCartOpen(true);
               setSelectedProductVariant(null);
             }}

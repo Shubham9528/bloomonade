@@ -17,7 +17,7 @@ import invoiceRoutes from './routes/invoice.routes'
 import contactRoutes from './routes/contact.routes'
 import reviewRoutes from './routes/review.routes'
 import prRoutes from './routes/pr.routes'
-import { webhookRouter } from './routes/payment.routes'
+import { webhookRouter, default as paymentRoutes } from './routes/payment.routes'
 import { rateLimit } from './middleware/rate.limit.middleware'
 
 const env = getEnv()
@@ -93,6 +93,7 @@ export function createApp() {
   app.use('/api/pincode', pincodeRoutes)
   app.use('/api/auth', otpRoutes)
   app.use('/api/orders', orderRoutes)
+  app.use('/api/orders', paymentRoutes)
   app.use('/api/admin', adminRoutes)
   app.use('/api/admin/orders', adminOrderRoutes)
   app.use('/api/admin/products', adminProductRoutes)

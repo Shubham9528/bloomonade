@@ -13,7 +13,7 @@ const placeOrderSchema = z.object({
   shippingAddress: z.record(z.unknown()),
   items: z.array(
     z.object({
-      productId: z.string().uuid('Invalid product ID'),
+      productId: z.string().min(1, 'Invalid product ID'),
       variant: z.string().min(1),
       packOption: z.string().min(1),
       packSize: z.number().positive(),

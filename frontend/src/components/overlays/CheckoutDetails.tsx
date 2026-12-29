@@ -72,12 +72,15 @@ export const CheckoutDetails: React.FC<CheckoutDetailsProps> = ({
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitting(true);
+    const shippingAddress = formData.sameAsBilling
+      ? { ...formData.billingAddress }
+      : formData.shippingAddress;
     onSubmit({
       customerName: formData.customerName,
       customerEmail: formData.customerEmail,
       customerPhone: formData.customerPhone,
       billingAddress: formData.billingAddress,
-      shippingAddress: formData.shippingAddress,
+      shippingAddress,
     });
   };
 
@@ -111,7 +114,9 @@ export const CheckoutDetails: React.FC<CheckoutDetailsProps> = ({
     formData.customerName.length >= 2 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.customerEmail) &&
     /^\d{10}$/.test(formData.customerPhone.replace(/\s/g, '')) &&
-    String(formData.billingAddress.pincode || '').length === 6;
+    String(formData.billingAddress.pincode || '').length === 6 &&
+    (formData.sameAsBilling ||
+      String(formData.shippingAddress.pincode || '').length === 6);
 
   return (
     <dialog

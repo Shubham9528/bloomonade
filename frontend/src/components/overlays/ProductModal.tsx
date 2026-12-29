@@ -11,7 +11,17 @@ import { VolumeSelector } from '../common/VolumeSelector';
 interface ProductModalProps {
   product: ProductItem | null;
   onClose: () => void;
-  onAddToCart: (product: ProductItem, qty: number) => void;
+  onAddToCart: (
+    product: ProductItem,
+    qty: number,
+    packInfo?: {
+      packSize?: number;
+      packOption?: string;
+      volumeValue?: string;
+      volumeLabel?: string;
+      volumeMultiplier?: number;
+    }
+  ) => void;
   onViewDetails: () => void;
 }
 
@@ -204,7 +214,17 @@ const ProductModal: React.FC<ProductModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                onAddToCart(buildPackProductItem(product, packSize, selectedVolume), qty);
+                onAddToCart(
+                  buildPackProductItem(product, packSize, selectedVolume),
+                  qty,
+                  {
+                    packSize,
+                    packOption: packSize === 4 ? '4-pack' : '12-pack',
+                    volumeValue: selectedVolume.value,
+                    volumeLabel: selectedVolume.label,
+                    volumeMultiplier: selectedVolume.priceMultiplier,
+                  }
+                );
                 setPackSize(4);
                 setSelectedVolume(DEFAULT_VOLUME_OPTIONS[0]);
                 setQty(1);

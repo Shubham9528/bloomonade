@@ -5,7 +5,17 @@ import type { CartEntry } from '../utils/shopLogic';
 export interface CartContextType {
   cart: CartEntry[];
   itemCount: number;
-  addToCart: (product: ProductItem, quantity?: number) => void;
+  addToCart: (
+    product: ProductItem,
+    quantity?: number,
+    packInfo?: {
+      packSize?: number;
+      packOption?: string;
+      volumeValue?: string;
+      volumeLabel?: string;
+      volumeMultiplier?: number;
+    }
+  ) => void;
   updateQuantity: (productId: string, nextQty: number) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;

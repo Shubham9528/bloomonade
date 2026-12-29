@@ -47,7 +47,18 @@ interface ProductPageProps {
   product: ProductItem;
   isWishlisted: boolean;
   onToggleWishlist: (productId: string) => void;
-  onAddToCart: (product: ProductItem, qty: number, openCart?: boolean) => void;
+  onAddToCart: (
+    product: ProductItem,
+    qty: number,
+    openCart?: boolean,
+    packInfo?: {
+      packSize?: number;
+      packOption?: string;
+      volumeValue?: string;
+      volumeLabel?: string;
+      volumeMultiplier?: number;
+    }
+  ) => void;
   onBackHome: () => void;
   onBackToBestSellers: () => void;
   onSelectProductPage: (product: ProductItem) => void;
@@ -273,7 +284,14 @@ const ProductPage: React.FC<ProductPageProps> = ({
   );
 
   const handleAddPackToBag = (openCart = false) => {
-    onAddToCart(buildPackProductItem(product, packSize, selectedVolume), qty, openCart);
+    const packItem = buildPackProductItem(product, packSize, selectedVolume);
+    onAddToCart(packItem, qty, openCart, {
+      packSize,
+      packOption: packSize === 4 ? '4-pack' : '12-pack',
+      volumeValue: selectedVolume.value,
+      volumeLabel: selectedVolume.label,
+      volumeMultiplier: selectedVolume.priceMultiplier,
+    });
     if (!openCart) {
       setAddedFeedback(true);
       window.setTimeout(() => setAddedFeedback(false), 1800);
