@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { X, Plus, Minus, ShoppingBag, CheckCircle2 } from 'lucide-react';
+import React, { useCallback, useEffect, useRef} from 'react';
+import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
 import type { ProductItem } from '../../data/folkData';
 import { TOP_TEN_FLAVOURS } from '../../data/folkData';
 import type { CartEntry } from '../../utils/shopLogic';
@@ -24,7 +24,6 @@ const CartDrawer: React.FC<CartDrawerProps> = ({
   onCheckout,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [checkedOut, setCheckedOut] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -60,7 +59,6 @@ const CartDrawer: React.FC<CartDrawerProps> = ({
   const totals = getCartTotals(cart);
 
   const handleCheckout = () => {
-    setCheckedOut(true);
     onCheckout();
   };
 
@@ -111,22 +109,7 @@ const CartDrawer: React.FC<CartDrawerProps> = ({
           </div>
 
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-            {checkedOut ? (
-              <div className="py-12 text-center space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-[#3B8D67] mx-auto" />
-                <h3 className="font-bold text-[20px]">Order Confirmed!</h3>
-                <p className="text-[13px] text-[#111111]/75 max-w-[280px] mx-auto">
-                  Your chilled Bloomonade™ flower-crafted lemonades are being packed with care in India.
-                </p>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="mt-4 px-7 py-2.5 rounded-full bg-[#39A1AC] text-white text-[13px] font-semibold cursor-pointer"
-                >
-                  Continue Exploring
-                </button>
-              </div>
-            ) : cart.length === 0 ? (
+            {cart.length === 0 ? (
               <div className="py-6 space-y-5">
                 <p className="text-[14px] text-[#111111]/70 text-center">
                   Your bag is empty. Add a flower-crafted lemonade below:
@@ -213,7 +196,7 @@ const CartDrawer: React.FC<CartDrawerProps> = ({
             )}
           </div>
 
-          {cart.length > 0 && !checkedOut && (
+          {cart.length > 0 && (
             <div className="p-6 border-t border-[#111111]/10 bg-[#FAF9F8] space-y-3">
               <div className="flex justify-between text-[13px] text-[#111111]/75 tabular-nums">
                 <span>Bundle Savings</span>

@@ -31,6 +31,7 @@ export function getNextNavbarVisibility({
 export type ActivePage =
   | 'home'
   | 'about'
+  | 'checkout'
   | 'product'
   | 'all-flavours'
   | 'contact';
@@ -61,6 +62,12 @@ export function resolvePageFromHash(hash: string): ActivePage {
   ) {
     return 'contact';
   }
+  if (
+    normalized === '#checkout' ||
+    normalized === '#/checkout'
+  ) {
+    return 'checkout';
+  }
   if (normalized.startsWith('#product/') || normalized.startsWith('#/product/')) {
     return 'product';
   }
@@ -75,6 +82,7 @@ export function resolveProductIdFromHash(hash: string): string | null {
 
 export function getHashForPage(page: ActivePage, productId?: string | null): string {
   if (page === 'about') return '#our-story';
+  if (page === 'checkout') return '#checkout';
   if (page === 'all-flavours') return '#all-flavours';
   if (page === 'contact') return '#contact';
   if (page === 'product' && productId) return `#product/${productId}`;

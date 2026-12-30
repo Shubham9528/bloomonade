@@ -7,7 +7,7 @@ const SearchModal = lazy(() => import('./components/overlays/SearchModal'));
 const PolicyModal = lazy(() => import('./components/overlays/PolicyModal'));
 const PrApplicationModal = lazy(() => import('./components/overlays/PrApplicationModal'));
 const TrackOrderModal = lazy(() => import('./components/overlays/TrackOrderModal'));
-const CheckoutFlow = lazy(() => import('./components/overlays/CheckoutFlow'));
+const CheckoutPage = lazy(() => import('./components/pages/CheckoutPage'));
 import HomePage from './components/pages/HomePage';
 import AboutPage from './components/pages/AboutPage';
 import ContactPage from './components/pages/ContactPage';
@@ -40,7 +40,6 @@ function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [trackOrderOpen, setTrackOrderOpen] = useState(false);
-  const [checkoutFlowOpen, setCheckoutFlowOpen] = useState(false);
   const [selectedProductVariant, setSelectedProductVariant] = useState<CanVariant | null>(null);
   const [prModalOpen, setPrModalOpen] = useState(false);
   const [openPolicy, setOpenPolicy] = useState<PolicyItem | null>(null);
@@ -49,6 +48,7 @@ function App() {
   useEffect(() => {
     if (
       activePage === 'about' ||
+      activePage === 'checkout' ||
       activePage === 'product' ||
       activePage === 'all-flavours' ||
       activePage === 'contact'
@@ -105,8 +105,8 @@ function App() {
 
   const handleCheckout = useCallback(() => {
     setCartOpen(false);
-    setCheckoutFlowOpen(true);
-  }, []);
+    navigateToPage('checkout');
+  }, [navigateToPage]);
 
   const handleClosePolicy = useCallback(() => {
     setOpenPolicy(null);
@@ -133,6 +133,24 @@ function App() {
           <>
             <main className="flex-1 w-full">
               <ContactPage onBackHome={handleBackHome} onExploreFlavors={handleExploreFlavors} />
+            </main>
+            <Footer
+              onGoHome={handleBackHome}
+              onOpenShopNow={() => navigateToPage('all-flavours')}
+              onOpenAbout={() => navigateToPage('about')}
+              onOpenContact={() => navigateToPage('contact')}
+            />
+          </>
+        );
+      case 'checkout':
+        return (
+          <>
+            <main className="flex-1 w-full">
+              <CheckoutPage
+                cart={cart}
+                onBackToBag={() => { setCartOpen(true); goHome(); }}
+                onBackHome={goHome}
+              />
             </main>
             <Footer
               onGoHome={handleBackHome}
@@ -234,19 +252,21 @@ function App() {
   return (
     <OtpProvider>
       <div className="min-h-screen w-full flex flex-col bg-[#3D8A9C]">
-      <Header
-        cartCount={itemCount}
-        isAboutActive={activePage === 'about'}
-        isShopNowActive={activePage === 'all-flavours'}
-        isContactActive={activePage === 'contact'}
-        onGoHome={handleBackHome}
-        onOpenAbout={() => navigateToPage('about')}
-        onOpenShopNow={() => navigateToPage('all-flavours')}
-        onOpenContact={() => navigateToPage('contact')}
-        onOpenTrackOrder={() => setTrackOrderOpen(true)}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenCart={() => setCartOpen(true)}
-      />
+        {activePage !== 'checkout' && (
+          <Header
+            cartCount={itemCount}
+            isAboutActive={activePage === 'about'}
+            isShopNowActive={activePage === 'all-flavours'}
+            isContactActive={activePage === 'contact'}
+            onGoHome={handleBackHome}
+            onOpenAbout={() => navigateToPage('about')}
+            onOpenShopNow={() => navigateToPage('all-flavours')}
+            onOpenContact={() => navigateToPage('contact')}
+            onOpenTrackOrder={() => setTrackOrderOpen(true)}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenCart={() => setCartOpen(true)}
+          />
+        )}
       <Suspense fallback={
         <div className="flex-1 w-full flex flex-col items-center justify-center py-20 text-[#111111]">
           <p className="font-medium">Loading…</p>
@@ -318,14 +338,6 @@ function App() {
           <TrackOrderModal
             open={trackOrderOpen}
             onClose={() => setTrackOrderOpen(false)}
-          />
-        </Suspense>
-      )}
-      {checkoutFlowOpen && (
-        <Suspense fallback={null}>
-          <CheckoutFlow
-            cart={cart}
-            onClose={() => setCheckoutFlowOpen(false)}
           />
         </Suspense>
       )}

@@ -1,53 +1,38 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Mail, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useOtp } from '../../hooks/useOtp';
 
-interface OtpModalProps {
+interface OtpVerificationProps {
   open: boolean;
   onClose: () => void;
-  onVerified: (token: string) => void;
+  onVerified: () => void;
   initialEmail?: string;
 }
 
-export const OtpModal: React.FC<OtpModalProps> = ({
-  open,
-  onClose,
-  onVerified,
-  initialEmail,
-}) => {
+export function OtpVerification({ open, onClose, onVerified, initialEmail }: OtpVerificationProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const { email, setEmail, setOtp, token, step, error, sendOtp: handleSendOtp, verifyOtp: handleVerifyOtp, reset } = useOtp();
-
+  const { email, setEmail, setOtp, step, error, sendOtp, verifyOtp, reset } = useOtp();
   const [localOtp, setLocalOtp] = useState('');
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (open && dialog) {
       dialog.showModal();
-      if (initialEmail) {
-        setEmail(initialEmail);
-      } else {
-        reset();
-      }
+      if (initialEmail) setEmail(initialEmail);
+      else reset();
       return;
     }
-    if (!open && dialog) {
-      dialog.close();
-    }
+    if (!open && dialog) dialog.close();
   }, [open, initialEmail, reset, setEmail]);
 
   useEffect(() => {
-    if (step === 'verified' && token) {
-      onVerified(token);
-    }
-  }, [step, token, onVerified]);
+    if (step === 'verified') onVerified();
+  }, [step, onVerified]);
 
   const handleCancel = useCallback(
     (event: Event) => {
       const ev = event as Event & { cancelable?: boolean };
-      if (ev.cancelable) {
-        ev.preventDefault();
-      }
+      if (ev.cancelable) ev.preventDefault();
       onClose();
     },
     [onClose]
@@ -66,24 +51,28 @@ export const OtpModal: React.FC<OtpModalProps> = ({
   const showOtpInput = step === 'sent' || step === 'verifying' || step === 'error';
   const isValidOtp = /^\d{6}$/.test(localOtp);
 
+  const handleSendOtp = async () => {
+    try { await sendOtp(); } catch {}
+  };
+
+  const handleVerifyOtp = async () => {
+    try { await verifyOtp(); } catch {}
+  };
+
   return (
     <dialog
       ref={dialogRef}
       aria-modal="true"
-      aria-label="Email OTP Verification"
+      aria-label="Verify Your Email"
       className="fixed inset-0 z-50 m-0 border-0 p-0 bg-transparent overflow-visible w-auto h-auto max-w-none max-h-none [&:modal]:overscroll-contain"
     >
       <div
-        onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            onClose();
-          }
-        }}
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]"
       />
       <div className="fixed inset-0 z-50 flex justify-center items-center" style={{ height: '100svh' }}>
-        <div className="w-full max-w-[400px] bg-white text-[#111111] flex flex-col shadow-2xl animate-drawer-in">
-          <div className="px-6 py-4 bg-[#3D8A9C] text-white flex items-center justify-between">
+        <div className="w-full max-w-[400px] bg-white text-[#111111] flex flex-col shadow-2xl">
+          <div className="px-6 py-4 bg-[#DC8638] text-white flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Mail className="w-5 h-5" />
               <h2 className="font-bold text-[17px]">Verify Your Email</h2>
@@ -92,7 +81,7 @@ export const OtpModal: React.FC<OtpModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close verification"
-              className="w-9 h-9 rounded-full border border-white/40 flex items-center justify-center hover:bg-white hover:text-[#3D8A9C] transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full border border-white/40 flex items-center justify-center hover:bg-white hover:text-[#DC8638] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -116,18 +105,14 @@ export const OtpModal: React.FC<OtpModalProps> = ({
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
                     disabled={isSending}
-                    className={`w-full px-4 py-3 rounded-full border border-[#111111]/20 text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:border-[#3D8A9C] tabular-nums transition-colors ${isSending ? 'opacity-60 cursor-not-allowed' : ''}`}
+                    className={`w-full px-4 py-3 rounded-full border border-[#111111]/20 text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:border-[#DC8638] tabular-nums transition-colors ${isSending ? 'opacity-60 cursor-not-allowed' : ''}`}
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleSendOtp}
                   disabled={isSending || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}
-                  className={`w-full py-3 rounded-full font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    isSending
-                      ? 'opacity-60 cursor-not-allowed'
-                      : 'bg-[#111111] text-white hover:bg-[#3D8A9C]'
-                  }`}
+                  className={`w-full py-3 rounded-full font-semibold transition-colors cursor-pointer whitespace-nowrap ${isSending ? 'opacity-60 cursor-not-allowed' : 'bg-[#111111] text-white hover:bg-[#DC8638]'}`}
                 >
                   {isSending ? 'Sending…' : 'Send OTP'}
                 </button>
@@ -157,18 +142,14 @@ export const OtpModal: React.FC<OtpModalProps> = ({
                     }}
                     placeholder="______"
                     disabled={isSending}
-                    className={`w-full px-4 py-3 rounded-full border border-[#111111]/20 text-[#111111] placeholder:text-[#111111]/45 tabular-nums text-center focus:outline-none focus:border-[#3D8A9C] transition-colors ${isSending ? 'opacity-60 cursor-not-allowed' : ''}`}
+                    className={`w-full px-4 py-3 rounded-full border border-[#111111]/20 text-[#111111] placeholder:text-[#111111]/45 tabular-nums text-center focus:outline-none focus:border-[#DC8638] transition-colors ${isSending ? 'opacity-60 cursor-not-allowed' : ''}`}
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleVerifyOtp}
                   disabled={isSending || !isValidOtp}
-                  className={`w-full py-3 rounded-full font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    isSending || !isValidOtp
-                      ? 'opacity-60 cursor-not-allowed'
-                      : 'bg-[#111111] text-white hover:bg-[#3D8A9C]'
-                  }`}
+                  className={`w-full py-3 rounded-full font-semibold transition-colors cursor-pointer whitespace-nowrap ${isSending || !isValidOtp ? 'opacity-60 cursor-not-allowed' : 'bg-[#111111] text-white hover:bg-[#DC8638]'}`}
                 >
                   {isSending ? 'Verifying…' : 'Verify OTP'}
                 </button>
@@ -197,7 +178,7 @@ export const OtpModal: React.FC<OtpModalProps> = ({
                 <CheckCircle2 className="w-12 h-12 text-[#3B8D67] mx-auto" aria-hidden="true" />
                 <h3 className="font-bold text-[20px]">Email Verified</h3>
                 <p className="text-[13px] text-[#111111]/75 max-w-[280px] mx-auto">
-                  Your email is verified. You can now proceed to checkout.
+                  Your email is verified. Proceeding to payment…
                 </p>
               </div>
             )}
@@ -218,6 +199,6 @@ export const OtpModal: React.FC<OtpModalProps> = ({
       </div>
     </dialog>
   );
-};
+}
 
-export default OtpModal;
+export default OtpVerification;
