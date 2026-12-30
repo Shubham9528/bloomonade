@@ -51,9 +51,9 @@ export interface ProductItem {
 }
 
 export const DEFAULT_VOLUME_OPTIONS: VolumeOption[] = [
-  { value: '330 ml', label: '330 ml', priceMultiplier: 1 },
-  { value: '500 ml', label: '500 ml', priceMultiplier: 1.5 },
-  { value: '1 L', label: '1 L', priceMultiplier: 2.5 },
+  { value: '330ml', label: '330ml', priceMultiplier: 1 },
+  { value: '500ml', label: '500ml', priceMultiplier: 1.5 },
+  { value: '1L', label: '1L', priceMultiplier: 2.5 },
 ];
 
 export interface TestimonialItem {

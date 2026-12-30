@@ -63,7 +63,7 @@ ON CONFLICT (pincode_prefix) DO NOTHING;
 
 -- 5. Products — all variants from frontend/src/data/folkData.ts
 -- Prices are in paise (INR × 100) to match backend money handling.
--- volume_options values use '330 ml' / '500 ml' / '1 L' to match frontend
+-- volume_options values use '330ml' / '500ml' / '1L' to match frontend
 -- DEFAULT_VOLUME_OPTIONS so the checkout volume lookup succeeds.
 -- ON CONFLICT (variant) DO NOTHING makes re-running safe.
 
@@ -81,9 +81,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Golden chamomile blossoms steeped overnight with bright Gondhoraj lemon zest for a tranquil, non-carbonated citrus pour.',
@@ -108,9 +108,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Velvety lavender petals and vivid aparajita butterfly pea flowers balanced by crisp sweet lime—zero fizz, zero caffeine.',
@@ -135,9 +135,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Edible Indian marigold petals paired with juicy Nagpur tangerine and fresh lemon juice for a sunlit, grounded refreshment.',
@@ -162,9 +162,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Night-blooming mogra jasmine infused into crisp green lemonade with cool crushed mint leaves—pure floral serenity.',
@@ -189,9 +189,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Fragrant pink damask rose petals lifted with delicate Muzaffarpur lychee and bright citrus for an unhurried still pour.',
@@ -216,9 +216,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Tart ruby hibiscus steeped with pressed pomegranate arils and zesty lemon—rich in colour, gentle and still on the palate.',
@@ -243,9 +243,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Delicate honeyed elderflower cordial blended with cold-pressed kagzi lime and cucumber essence without a drop of carbonation.',
@@ -270,9 +270,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Hand-harvested Pampore saffron strands and coastal kokum folded into bright lemon juice for an unmistakably Indian floral tonic.',
@@ -297,9 +297,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Soft pink lotus petals and juicy white peach nectar steeped with tangy citrus—designed for calm, caffeine-free focus.',
@@ -324,9 +324,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Vibrant violet-blue butterfly pea blooms paired with fragrant lemongrass stalks and bright Indian lime.',
@@ -351,9 +351,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Sun-ripened Indian lemons steeped gently with whole Kashmiri lavender buds for a silky, non-carbonated lemonade crafted for quiet afternoons.',
@@ -378,9 +378,9 @@ INSERT INTO products (
   5,
   '330ml',
   '[
-    {"value": "330 ml", "label": "330 ml", "priceMultiplier": 1},
-    {"value": "500 ml", "label": "500 ml", "priceMultiplier": 1.5},
-    {"value": "1 L", "label": "1 L", "priceMultiplier": 2.5}
+    {"value": "330ml", "label": "330ml", "priceMultiplier": 1},
+    {"value": "500ml", "label": "500ml", "priceMultiplier": 1.5},
+    {"value": "1L", "label": "1L", "priceMultiplier": 2.5}
   ]'::jsonb,
   'No Carbonated · No Caffeine',
   'Ruby hibiscus calyxes and fragrant Kannauj damask rose petals folded into cold-pressed citrus—100% caffeine-free and gently still.',
