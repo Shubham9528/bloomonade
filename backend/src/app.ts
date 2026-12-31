@@ -59,9 +59,6 @@ export function createApp() {
   app.use(express.json({ limit: '10mb' }))
   app.use(express.urlencoded({ extended: true }))
 
-  // Serve generated invoice PDFs (used by downloadInvoice redirect)
-  app.use('/invoices', express.static(path.join(process.cwd(), 'public', 'invoices')))
-
   // Rate limiting — Redis-backed, fails open if Redis is down
   // General API: 100 req / 15 min per IP
   app.use(

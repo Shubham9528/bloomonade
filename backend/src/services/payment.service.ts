@@ -1,6 +1,7 @@
 import { getClient } from '../config/database'
 import { OrderRepository } from '../repositories/order.repository'
 import { PaymentRepository } from '../repositories/payment.repository'
+import { InvoiceService } from '../services/invoice.service'
 import { NotificationService } from './notification.service'
 import {
   createRazorpayOrder,
@@ -193,6 +194,15 @@ export class PaymentService {
           // eslint-disable-next-line no-console
           console.error('Notification failed after payment:', err)
           // Notifications are best-effort; don't fail the webhook
+        }
+
+        // Auto-generate GST invoice after payment confirmation
+        try {
+          await InvoiceService.generateInvoice(order.id)
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.error('Invoice generation failed after payment:', err)
+          // Invoice generation is best-effort; don't fail the webhook
         }
       }
     } catch (err) {

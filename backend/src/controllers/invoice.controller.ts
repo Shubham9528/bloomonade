@@ -1,6 +1,9 @@
 import type { Request, Response, NextFunction } from 'express'
+import * as fs from 'fs'
+import * as path from 'path'
 import { asyncHandler } from '../middleware/error.handler'
 import { InvoiceService } from '../services/invoice.service'
+import { OrderRepository } from '../repositories/order.repository'
 
 export class InvoiceController {
   static generateInvoice = asyncHandler(async (req: Request, res: Response) => {
@@ -32,8 +35,18 @@ export class InvoiceController {
   static downloadInvoice = asyncHandler(async (req: Request, res: Response) => {
     const { orderId } = req.params
 
+    // Verify the order exists before serving the invoice (authorization gate)
+    const order = await OrderRepository.findById(orderId)
+    if (!order) {
+      res.status(404).json({
+        status: 'error',
+        message: 'Order not found',
+      })
+      return
+    }
+
     const invoice = await InvoiceService.getInvoiceByOrderId(orderId)
-    if (!invoice.pdfUrl) {
+    if (!invoice || !invoice.pdfUrl) {
       res.status(404).json({
         status: 'error',
         message: 'Invoice PDF not available',
@@ -41,7 +54,15 @@ export class InvoiceController {
       return
     }
 
-    // Redirect to the PDF URL (ImageKit / S3 / etc.)
-    res.redirect(invoice.pdfUrl)
+    const filePath = path.resolve(process.cwd(), invoice.pdfUrl)
+    if (!fs.existsSync(filePath)) {
+      res.status(404).json({
+        status: 'error',
+        message: 'Invoice PDF file not found on server',
+      })
+      return
+    }
+
+    res.download(filePath, `${invoice.invoiceNumber}.pdf`)
   })
 }
