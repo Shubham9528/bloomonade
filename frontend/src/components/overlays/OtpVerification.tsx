@@ -18,8 +18,8 @@ export function OtpVerification({ open, onClose, onVerified, initialEmail }: Otp
     const dialog = dialogRef.current;
     if (open && dialog) {
       dialog.showModal();
+      reset(); // clear OTP state from any previous order so the send-OTP form shows again
       if (initialEmail) setEmail(initialEmail);
-      else reset();
       return;
     }
     if (!open && dialog) dialog.close();

@@ -26,7 +26,7 @@ const EMPTY_ADDRESS: Record<string, unknown> = {
 export function CheckoutPage({ cart, onBackToBag, onBackHome }: CheckoutPageProps) {
   const { checkout, error: checkoutError, reset: resetCheckout } = useCheckout();
   const { clearCart } = useCart();
-  const { setEmail } = useOtp();
+  const { setEmail, reset: resetOtp } = useOtp();
 
   const razorpayScriptRef = useRef<HTMLScriptElement | null>(null);
 
@@ -89,7 +89,8 @@ export function CheckoutPage({ cart, onBackToBag, onBackHome }: CheckoutPageProp
       sameAsBilling: true,
     });
     resetCheckout();
-  }, [resetCheckout]);
+    resetOtp(); // clear OTP state so the next checkout starts fresh
+  }, [resetCheckout, resetOtp]);
 
   const handleInputChange = useCallback(
     (key: string, value: string, nested?: 'billingAddress' | 'shippingAddress') => {
@@ -150,6 +151,7 @@ export function CheckoutPage({ cart, onBackToBag, onBackHome }: CheckoutPageProp
           total: result.result.total,
         });
         setRazorpayOrder(result.razorpay);
+        resetOtp(); // backend consumed the OTP token; clear frontend state too
       } else if (checkoutError) {
         setError(checkoutError);
       }
