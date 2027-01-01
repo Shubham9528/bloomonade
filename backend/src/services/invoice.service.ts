@@ -6,6 +6,9 @@ import { ProductRepository } from '../repositories/product.repository'
 import { InvoiceRepository } from '../repositories/invoice.repository'
 import { NotFoundError, ConflictError } from '../utils/errors'
 import { generateInvoicePDF } from '../utils/invoiceGenerator'
+import { NotificationService } from '../services/notification.service'
+import * as fs from 'fs'
+import * as path from 'path'
 
 export interface InvoiceData {
   orderId: string
@@ -183,5 +186,61 @@ export class InvoiceService {
       throw new NotFoundError(`Invoice not found for order ${orderId}`)
     }
     return invoice
+  }
+
+  static async listInvoices({
+    limit = 50,
+    offset = 0,
+  }: { limit?: number; offset?: number } = {}): Promise<{
+    invoices: Awaited<ReturnType<typeof InvoiceRepository.listInvoices>>
+    total: number
+    limit: number
+    offset: number
+  }> {
+    const [invoices, total] = await Promise.all([
+      InvoiceRepository.listInvoices({ limit, offset }),
+      InvoiceRepository.countInvoices(),
+    ])
+    return { invoices, total, limit, offset }
+  }
+
+  static async regenerateInvoice(orderId: string) {
+    // Verify order exists and is paid
+    const order = await OrderRepository.findById(orderId)
+    if (!order) {
+      throw new NotFoundError(`Order ${orderId} not found`)
+    }
+
+    if (order.payment_status !== 'paid') {
+      throw new ConflictError('Invoice can only be regenerated for paid orders')
+    }
+
+    // Delete existing invoice record and its PDF file (best-effort)
+    const existing = await InvoiceRepository.findByOrderId(orderId)
+    if (existing?.pdfUrl) {
+      try {
+        const filePath = path.resolve(process.cwd(), existing.pdfUrl)
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath)
+        }
+      } catch {
+        // Best-effort: continue even if file deletion fails
+      }
+    }
+    if (existing) {
+      await InvoiceRepository.deleteByOrderId(orderId)
+    }
+
+    // Generate a fresh invoice
+    const result = await InvoiceService.generateInvoice(orderId)
+
+    // Send order confirmation email with the new PDF attachment (best-effort)
+    try {
+      await NotificationService.sendOrderConfirmation(orderId, result.pdfUrl)
+    } catch {
+      // Best-effort: never blocks the regenerate response
+    }
+
+    return result
   }
 }

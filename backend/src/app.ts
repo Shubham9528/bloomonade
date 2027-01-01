@@ -14,8 +14,12 @@ import adminRoutes from './routes/admin.routes'
 import adminOrderRoutes from './routes/admin_order.routes'
 import adminProductRoutes from './routes/admin_product.routes'
 import invoiceRoutes from './routes/invoice.routes'
+import adminInvoiceRoutes from './routes/admin_invoice.routes'
 import contactRoutes from './routes/contact.routes'
+import adminContactRoutes from './routes/admin_contact.routes'
+import adminPincodeRoutes from './routes/admin_pincode.routes'
 import reviewRoutes from './routes/review.routes'
+import dashboardRoutes from './routes/dashboard.routes'
 import prRoutes from './routes/pr.routes'
 import { webhookRouter, default as paymentRoutes } from './routes/payment.routes'
 import { rateLimit } from './middleware/rate.limit.middleware'
@@ -94,8 +98,12 @@ export function createApp() {
   app.use('/api/admin', adminRoutes)
   app.use('/api/admin/orders', adminOrderRoutes)
   app.use('/api/admin/products', adminProductRoutes)
+  app.use('/api/admin/dashboard', dashboardRoutes)
   app.use('/api/invoices', invoiceRoutes)
+app.use('/api/admin/invoices', adminInvoiceRoutes)
   app.use('/api/contact', contactRoutes)
+  app.use('/api/admin/contacts', adminContactRoutes)
+  app.use('/api/admin/pincode-zones', adminPincodeRoutes)
   app.use('/api/reviews', reviewRoutes)
 
   app.use('/api', prRoutes)

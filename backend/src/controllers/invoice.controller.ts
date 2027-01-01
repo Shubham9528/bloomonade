@@ -65,4 +65,31 @@ export class InvoiceController {
 
     res.download(filePath, `Invoice-${invoice.invoiceNumber}.pdf`)
   })
+
+  static listInvoices = asyncHandler(async (req: Request, res: Response) => {
+    const limit = req.query.limit ? Number(req.query.limit) : 50
+    const offset = req.query.offset ? Number(req.query.offset) : 0
+
+    const { invoices, total } = await InvoiceService.listInvoices({ limit, offset })
+    res.json({
+      status: 'success',
+      message: 'Invoices fetched successfully',
+      data: { invoices, total, limit, offset },
+    })
+  })
+
+  static regenerateInvoice = asyncHandler(async (req: Request, res: Response) => {
+    const { orderId } = req.params
+
+    const result = await InvoiceService.regenerateInvoice(orderId)
+    res.json({
+      status: 'success',
+      message: 'Invoice regenerated successfully',
+      data: {
+        invoiceId: result.invoiceId,
+        invoiceNumber: result.invoiceNumber,
+        pdfUrl: result.pdfUrl,
+      },
+    })
+  })
 }

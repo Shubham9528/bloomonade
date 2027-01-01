@@ -43,13 +43,34 @@ export class ContactRepository extends BaseRepository {
     return result.rows[0] as ContactDTO | null
   }
 
-  static async listAll(limit = 50, offset = 0) {
+  static async listAll({
+    limit = 50,
+    offset = 0,
+    topic,
+  }: {
+    limit?: number
+    offset?: number
+    topic?: string
+  } = {}) {
+    const conditions: string[] = []
+    const values: unknown[] = []
+    let paramIdx = 1
+
+    if (topic) {
+      conditions.push(`topic = $${paramIdx++}`)
+      values.push(topic)
+    }
+
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+
     const result = await this.query(
       `SELECT reference_id as "referenceId", name, email, topic, message, created_at as "createdAt"
        FROM contacts
+       ${whereClause}
        ORDER BY created_at DESC
-       LIMIT $1 OFFSET $2`,
-      [limit, offset],
+       LIMIT $${paramIdx++} OFFSET $${paramIdx++}`,
+      [...values, limit, offset],
     )
     return result.rows as ContactDTO[]
   }

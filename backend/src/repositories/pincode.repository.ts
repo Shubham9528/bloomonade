@@ -101,4 +101,134 @@ export class PincodeRepository extends BaseRepository {
       isActive: row.isActive,
     }
   }
+
+  static async findByPrefix(pincodePrefix: string): Promise<PincodeZoneDTO | null> {
+    const result = await this.query(
+      `SELECT id, pincode_prefix as "pincodePrefix", zone, region_label as "regionLabel",
+              delivery_fee as "deliveryFee", estimated_delivery as "estimatedDelivery", is_active as "isActive"
+       FROM pincode_zones
+       WHERE pincode_prefix = $1`,
+      [pincodePrefix],
+    )
+    return result.rows[0] as PincodeZoneDTO | null
+  }
+
+  static async listAll({
+    limit = 50,
+    offset = 0,
+  }: { limit?: number; offset?: number } = {}): Promise<PincodeZoneDTO[]> {
+    const result = await this.query(
+      `SELECT id, pincode_prefix as "pincodePrefix", zone, region_label as "regionLabel",
+              delivery_fee as "deliveryFee", estimated_delivery as "estimatedDelivery", is_active as "isActive"
+       FROM pincode_zones
+       ORDER BY created_at DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, offset],
+    )
+    return result.rows as PincodeZoneDTO[]
+  }
+
+  static async create(data: {
+    pincodePrefix: string
+    zone: string
+    regionLabel: string
+    deliveryFee: number
+    estimatedDelivery?: string
+    isActive?: boolean
+  }): Promise<PincodeZoneDTO> {
+    const result = await this.query(
+      `INSERT INTO pincode_zones (pincode_prefix, zone, region_label, delivery_fee, estimated_delivery, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, pincode_prefix as "pincodePrefix", zone, region_label as "regionLabel",
+                 delivery_fee as "deliveryFee", estimated_delivery as "estimatedDelivery", is_active as "isActive"`,
+      [
+        data.pincodePrefix,
+        data.zone,
+        data.regionLabel,
+        data.deliveryFee,
+        data.estimatedDelivery ?? null,
+        data.isActive ?? true,
+      ],
+    )
+    return result.rows[0] as PincodeZoneDTO
+  }
+
+  static async findById(id: string): Promise<PincodeZoneDTO | null> {
+    const result = await this.query(
+      `SELECT id, pincode_prefix as "pincodePrefix", zone, region_label as "regionLabel",
+              delivery_fee as "deliveryFee", estimated_delivery as "estimatedDelivery", is_active as "isActive"
+       FROM pincode_zones
+       WHERE id = $1`,
+      [id],
+    )
+    return result.rows[0] as PincodeZoneDTO | null
+  }
+
+  static async updateById(
+    id: string,
+    data: {
+      pincodePrefix?: string
+      zone?: string
+      regionLabel?: string
+      deliveryFee?: number
+      estimatedDelivery?: string
+      isActive?: boolean
+    },
+  ): Promise<PincodeZoneDTO | null> {
+    const fields: string[] = []
+    const values: unknown[] = []
+    let paramIdx = 1
+
+    if (data.pincodePrefix !== undefined) {
+      fields.push(`pincode_prefix = $${paramIdx++}`)
+      values.push(data.pincodePrefix)
+    }
+    if (data.zone !== undefined) {
+      fields.push(`zone = $${paramIdx++}`)
+      values.push(data.zone)
+    }
+    if (data.regionLabel !== undefined) {
+      fields.push(`region_label = $${paramIdx++}`)
+      values.push(data.regionLabel)
+    }
+    if (data.deliveryFee !== undefined) {
+      fields.push(`delivery_fee = $${paramIdx++}`)
+      values.push(data.deliveryFee)
+    }
+    if (data.estimatedDelivery !== undefined) {
+      fields.push(`estimated_delivery = $${paramIdx++}`)
+      values.push(data.estimatedDelivery)
+    }
+    if (data.isActive !== undefined) {
+      fields.push(`is_active = $${paramIdx++}`)
+      values.push(data.isActive)
+    }
+
+    if (fields.length === 0) {
+      return this.findById(id)
+    }
+
+    values.push(id)
+    const result = await this.query(
+      `UPDATE pincode_zones
+       SET ${fields.join(', ')}
+       WHERE id = $${paramIdx}
+       RETURNING id, pincode_prefix as "pincodePrefix", zone, region_label as "regionLabel",
+                 delivery_fee as "deliveryFee", estimated_delivery as "estimatedDelivery", is_active as "isActive"`,
+      values,
+    )
+    return result.rows[0] as PincodeZoneDTO | null
+  }
+
+  static async deactivateById(id: string): Promise<PincodeZoneDTO | null> {
+    const result = await this.query(
+      `UPDATE pincode_zones
+       SET is_active = FALSE
+       WHERE id = $1
+       RETURNING id, pincode_prefix as "pincodePrefix", zone, region_label as "regionLabel",
+                 delivery_fee as "deliveryFee", estimated_delivery as "estimatedDelivery", is_active as "isActive"`,
+      [id],
+    )
+    return result.rows[0] as PincodeZoneDTO | null
+  }
 }

@@ -42,8 +42,9 @@ export class ContactController {
   static listAllContacts = asyncHandler(async (req: Request, res: Response) => {
     const limit = req.query.limit ? Number(req.query.limit) : 50
     const offset = req.query.offset ? Number(req.query.offset) : 0
+    const topic = req.query.topic as string | undefined
 
-    const contacts = await ContactService.listAllContacts(limit, offset)
+    const contacts = await ContactService.listAllContacts({ limit, offset, topic })
     res.json({
       status: 'success',
       message: 'Contact inquiries fetched successfully',

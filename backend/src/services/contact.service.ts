@@ -85,7 +85,15 @@ export class ContactService {
     return ContactRepository.findByReferenceId(referenceId)
   }
 
-  static async listAllContacts(limit = 50, offset = 0) {
-    return ContactRepository.listAll(limit, offset)
+  static async listAllContacts({
+    limit = 50,
+    offset = 0,
+    topic,
+  }: {
+    limit?: number
+    offset?: number
+    topic?: string
+  } = {}) {
+    return ContactRepository.listAll({ limit, offset, topic })
   }
 }
