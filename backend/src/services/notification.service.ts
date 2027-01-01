@@ -1,3 +1,5 @@
+import * as fs from 'fs'
+import * as path from 'path'
 import { getEnv } from '../config/index'
 import { OrderRepository } from '../repositories/order.repository'
 import { OrderItemRepository } from '../repositories/order_item.repository'
@@ -24,6 +26,12 @@ export interface OrderNotificationData {
   }>
 }
 
+interface EmailAttachment {
+  filename: string
+  content: Buffer
+  contentType: string
+}
+
 function formatInr(paise: number): string {
   return `₹${(paise / 100).toFixed(2)}`
 }
@@ -33,7 +41,10 @@ export class NotificationService {
    * Send order confirmation email + SMS after a payment is captured.
    * Best-effort: failures are logged but never thrown, so the webhook always acks 200.
    */
-  static async sendOrderConfirmation(orderId: string): Promise<void> {
+  static async sendOrderConfirmation(
+    orderId: string,
+    invoicePdfUrl?: string,
+  ): Promise<void> {
     const order = await OrderRepository.findById(orderId)
     if (!order) {
       throw new NotFoundError(`Order ${orderId} not found`)
@@ -61,9 +72,26 @@ export class NotificationService {
       })),
     }
 
+    // Attach the invoice PDF to the email (best-effort; never blocks the email).
+    let attachment: EmailAttachment | undefined
+    if (invoicePdfUrl) {
+      try {
+        const filePath = path.resolve(process.cwd(), invoicePdfUrl)
+        if (fs.existsSync(filePath)) {
+          attachment = {
+            filename: `Invoice-${data.orderNumber}.pdf`,
+            content: fs.readFileSync(filePath),
+            contentType: 'application/pdf',
+          }
+        }
+      } catch (err) {
+        logger.warn({ orderId, invoicePdfUrl, reason: 'invoice attachment read failed' })
+      }
+    }
+
     // Send email + SMS concurrently; neither failure should propagate.
     await Promise.allSettled([
-      this.sendOrderConfirmationEmail(data),
+      this.sendOrderConfirmationEmail(data, attachment),
       this.sendOrderConfirmationSms(data),
     ])
   }
@@ -71,6 +99,7 @@ export class NotificationService {
   /** Email: order confirmation with Order ID, items, total, estimated delivery. */
   private static async sendOrderConfirmationEmail(
     data: OrderNotificationData,
+    attachment?: EmailAttachment,
   ): Promise<void> {
     const env = getEnv()
     const provider = process.env.EMAIL_PROVIDER
@@ -89,15 +118,15 @@ export class NotificationService {
 
     switch (provider) {
       case 'resend': {
-        await this.sendViaResend(data.customerEmail, subject, textBody, htmlBody)
+        await this.sendViaResend(data.customerEmail, subject, textBody, htmlBody, attachment)
         break
       }
       case 'sendgrid': {
-        await this.sendViaSendGrid(data.customerEmail, subject, textBody, htmlBody)
+        await this.sendViaSendGrid(data.customerEmail, subject, textBody, htmlBody, attachment)
         break
       }
       case 'smtp': {
-        await this.sendViaSmtp(data.customerEmail, subject, textBody, htmlBody)
+        await this.sendViaSmtp(data.customerEmail, subject, textBody, htmlBody, attachment)
         break
       }
       default: {
@@ -163,13 +192,14 @@ export class NotificationService {
     subject: string,
     text: string,
     html: string,
+    attachment?: EmailAttachment,
   ): Promise<void> {
     const apiKey = process.env.RESEND_API_KEY
     if (!apiKey) {
       throw new Error('RESEND_API_KEY not configured')
     }
     // eslint-disable-next-line no-console
-    console.log('[EMAIL:RESEND] Sending order confirmation to', to)
+    console.log('[EMAIL:RESEND] Sending order confirmation to', to, attachment ? `with attachment ${attachment.filename}` : '')
     // Example (uncomment when ready):
     // const res = await fetch('https://api.resend.com/emails', {
     //   method: 'POST',
@@ -183,6 +213,11 @@ export class NotificationService {
     //     subject,
     //     text,
     //     html,
+    //     attachments: attachment ? [{
+    //       filename: attachment.filename,
+    //       content: attachment.content.toString('base64'),
+    //       contentType: attachment.contentType,
+    //     }] : [],
     //   }),
     // })
     // if (!res.ok) throw new Error(`Resend error: ${res.status}`)
@@ -193,13 +228,14 @@ export class NotificationService {
     subject: string,
     text: string,
     html: string,
+    attachment?: EmailAttachment,
   ): Promise<void> {
     const apiKey = process.env.SENDGRID_API_KEY
     if (!apiKey) {
       throw new Error('SENDGRID_API_KEY not configured')
     }
     // eslint-disable-next-line no-console
-    console.log('[EMAIL:SENDGRID] Sending order confirmation to', to)
+    console.log('[EMAIL:SENDGRID] Sending order confirmation to', to, attachment ? `with attachment ${attachment.filename}` : '')
     // Example (uncomment when ready):
     // const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
     //   method: 'POST',
@@ -215,6 +251,12 @@ export class NotificationService {
     //       { type: 'text/plain', value: text },
     //       { type: 'text/html', value: html },
     //     ],
+    //     attachments: attachment ? [{
+    //       content: attachment.content.toString('base64'),
+    //       filename: attachment.filename,
+    //       type: attachment.contentType,
+    //       disposition: 'attachment',
+    //     }] : [],
     //   }),
     // })
     // if (!res.ok) throw new Error(`SendGrid error: ${res.status}`)
@@ -225,6 +267,7 @@ export class NotificationService {
     subject: string,
     text: string,
     html: string,
+    attachment?: EmailAttachment,
   ): Promise<void> {
     const host = process.env.SMTP_HOST
     const port = process.env.SMTP_PORT
@@ -249,6 +292,11 @@ export class NotificationService {
       subject,
       text,
       html,
+      attachments: attachment ? [{
+        filename: attachment.filename,
+        content: attachment.content,
+        contentType: attachment.contentType,
+      }] : [],
     })
   }
 

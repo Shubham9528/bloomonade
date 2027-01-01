@@ -49,7 +49,7 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<string> {
     fs.mkdirSync(INVOICE_DIR, { recursive: true })
   }
 
-  const fileName = `bloomonade-${data.invoiceNumber}.pdf`
+  const fileName = `Invoice-${data.invoiceNumber}.pdf`
   const filePath = path.join(INVOICE_DIR, fileName)
   const pdfUrl = `public/invoices/${fileName}`
 

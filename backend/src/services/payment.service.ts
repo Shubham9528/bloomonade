@@ -186,24 +186,20 @@ export class PaymentService {
 
       await client.query('COMMIT')
 
-      // Trigger notifications after commit (best-effort, don't fail webhook)
+      // Post-payment tasks (invoice + email with invoice attached) run in the
+      // background so the webhook can ack Razorpay immediately. Invoice is
+      // generated first, then its PDF is attached to the confirmation email.
       if (newPaymentStatus === 'paid') {
-        try {
-          await NotificationService.sendOrderConfirmation(order.id)
-        } catch (err) {
-          // eslint-disable-next-line no-console
-          console.error('Notification failed after payment:', err)
-          // Notifications are best-effort; don't fail the webhook
-        }
-
-        // Auto-generate GST invoice after payment confirmation
-        try {
-          await InvoiceService.generateInvoice(order.id)
-        } catch (err) {
-          // eslint-disable-next-line no-console
-          console.error('Invoice generation failed after payment:', err)
-          // Invoice generation is best-effort; don't fail the webhook
-        }
+        setImmediate(async () => {
+          try {
+            const invoice = await InvoiceService.generateInvoice(order.id)
+            await NotificationService.sendOrderConfirmation(order.id, invoice.pdfUrl)
+          } catch (err) {
+            // eslint-disable-next-line no-console
+            console.error('Post-payment tasks (invoice + email) failed:', err)
+            // Best-effort; don't fail the webhook
+          }
+        })
       }
     } catch (err) {
       await client.query('ROLLBACK')
