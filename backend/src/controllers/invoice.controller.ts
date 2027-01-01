@@ -63,6 +63,6 @@ export class InvoiceController {
       return
     }
 
-    res.download(filePath, `${invoice.invoiceNumber}.pdf`)
+    res.download(filePath, `Invoice-${invoice.invoiceNumber}.pdf`)
   })
 }
